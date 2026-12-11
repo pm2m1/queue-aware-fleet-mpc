@@ -83,6 +83,51 @@ flowchart TB
     sim --> metrics["Profit, riders lost,<br/>wait times, coordinator calls"]
 ```
 
+<details>
+<summary><b>Show the detailed architecture</b> (the three layers and what passes between them)</summary>
+
+```mermaid
+flowchart TB
+    subgraph env["Environment"]
+        direction LR
+        trips[("RL4AMOD city files<br/>zones, travel times, fares,<br/>historical demand profile")]
+        gen["Demand generator<br/>Poisson draws × regime multiplier<br/>seed-controlled: rng(10000 + seed)"]
+        sim["Macroscopic simulator<br/>vehicle balance per zone,<br/>trips and empty moves"]
+        queue["Rider queue<br/>FIFO by age, oldest served first<br/>abandon with prob. p per step"]
+        trips --> gen --> queue
+        queue <--> sim
+    end
+
+    subgraph agents["Zone agents (one per zone)"]
+        direction LR
+        cusum["Poisson CUSUM<br/>up and down alarms"]
+        lbl["Shift confidence<br/>log-odds from likelihood ratio"]
+        blend["Forecast multiplier<br/>w·new + (1−w)·old"]
+        serve["Local service<br/>serve own queue by price score"]
+        cusum --> lbl --> blend
+        blend ~~~ serve
+    end
+
+    subgraph coordinator["Coordinator"]
+        direction LR
+        scen["Scenario sampler<br/>5 demand paths, 20 steps"]
+        qlp["Queue-aware LP<br/>cars, trips, backlog per scenario<br/>first step shared"]
+        solver["HiGHS interior point<br/>60 s limit, greedy fallback"]
+        dual["Dual prices<br/>V(zone), W(waiting rider)"]
+        scen --> qlp --> solver --> dual
+    end
+
+    env -- "requests seen this step,<br/>idle and arriving cars" --> agents
+    agents -- "zone forecasts,<br/>alarm flags" --> coordinator
+    coordinator -- "serve and reposition plan,<br/>prices between calls" --> agents
+    agents -- "serve riders,<br/>send empty cars" --> env
+    env --> log[("Per-step log<br/>profit, served, lost,<br/>waits, decision time")]
+```
+
+More diagrams (one 3-minute step, a rider's life, when the coordinator is called, the demo, the experiment pipeline) are in [docs/architecture.md](docs/architecture.md).
+
+</details>
+
 **1. Waiting riders are part of the state.** Unserved riders do not vanish: each step a fraction `p` of everyone still
 waiting gives up (`p = 0.3`, a mean patience of 10 minutes). The planner models that backlog directly,
 `q(t+1) = (1 − p) · (q(t) + arrivals − served)`, and pays a cost for every rider-step of waiting. This single change

@@ -6,6 +6,7 @@
 ![Simulator: RL4AMOD](https://img.shields.io/badge/simulator-RL4AMOD-555)
 ![Solver: HiGHS](https://img.shields.io/badge/LP%20solver-HiGHS-555)
 ![Tests](https://img.shields.io/badge/tests-7%20passing-2E7D32)
+![License: MIT](https://img.shields.io/badge/license-MIT-555)
 ![Finalist](https://img.shields.io/badge/Optiver%20Perceptron%20Hackathon%202026-finalist-A8711F)
 
 <p align="center">
@@ -267,3 +268,12 @@ flowchart LR
 Simulator and city data: [RL4AMOD](https://github.com/StanfordASL/RL4AMOD) (Stanford Autonomous Systems Lab), used at
 commit `76bea1b` with the small patch layer in `simulator_patches/`. LPs are solved with
 [HiGHS](https://highs.dev) through SciPy.
+
+## Contributions
+
+Planned, designed, implemented and debugged by Parth Mishra, written with the help of AI tools.
+The project began as a three-person team entry (with Nirdesh Bhandari and Bibek Chaudhary) at the Optiver Perceptron Hackathon 2026, where it was a finalist.
+
+## License
+
+[MIT](LICENSE)

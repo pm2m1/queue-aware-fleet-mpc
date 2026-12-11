@@ -1,0 +1,37 @@
+{
+ "final_qA": {
+  "kind": "lbl",
+  "est": "cusum",
+  "cusum_h": 5.0,
+  "H": 20,
+  "S": 5,
+  "sigma": 0.1,
+  "unc": "fixed",
+  "p_plan": 0.3,
+  "wait_cost": 4.0,
+  "prior": 0.5,
+  "mode": "mean"
+ },
+ "psm_K3": {
+  "kind": "pso",
+  "est": "cusum",
+  "cusum_h": 5.0,
+  "H": 20,
+  "S": 5,
+  "sigma": 0.1,
+  "unc": "fixed",
+  "p_plan": 0.3,
+  "wait_cost": 4.0,
+  "prior": 0.5,
+  "mode": "mean",
+  "K": 3,
+  "vshift": 0,
+  "rmode": "neg_max",
+  "rshift": 1,
+  "rscale": 0.7
+ },
+ "reactive": {
+  "kind": "reactive_fluid",
+  "k": 3
+ }
+}

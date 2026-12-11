@@ -1,0 +1,65 @@
+contrast,scenario,mean_diff
+qMPC-wc4 vs CUSUM-SMPC: q_abandoned,collapse,-42.66056364988601
+qMPC-wc4 vs CUSUM-SMPC: q_abandoned,correlated,-379.574754199578
+qMPC-wc4 vs CUSUM-SMPC: q_abandoned,drift,-182.32780280186614
+qMPC-wc4 vs CUSUM-SMPC: q_abandoned,false_spike,-100.73303606937192
+qMPC-wc4 vs CUSUM-SMPC: q_abandoned,shock_drift,-380.2397654661427
+qMPC-wc4 vs CUSUM-SMPC: q_abandoned,stationary,-88.27367102691592
+qMPC-wc4 vs CUSUM-SMPC: q_abandoned,surge,-541.0000227674933
+qMPC-wc4 vs CUSUM-SMPC: q_abandoned,wrong_forecast,-64.42364129901722
+qMPC-wc4 vs CUSUM-SMPC: profit,collapse,206.5271983371148
+qMPC-wc4 vs CUSUM-SMPC: profit,correlated,1422.3555864026466
+qMPC-wc4 vs CUSUM-SMPC: profit,drift,776.2972387239674
+qMPC-wc4 vs CUSUM-SMPC: profit,false_spike,-808.8250133471468
+qMPC-wc4 vs CUSUM-SMPC: profit,shock_drift,81.55377077329496
+qMPC-wc4 vs CUSUM-SMPC: profit,stationary,-17.064778722617774
+qMPC-wc4 vs CUSUM-SMPC: profit,surge,1908.192977349119
+qMPC-wc4 vs CUSUM-SMPC: profit,wrong_forecast,-590.8457962218355
+p=0.6 q_qmpc_wc4: q_abandoned,collapse,-33.6233899798896
+p=0.6 q_qmpc_wc4: q_abandoned,correlated,-366.7314779181025
+p=0.6 q_qmpc_wc4: q_abandoned,drift,-180.9436730900273
+p=0.6 q_qmpc_wc4: q_abandoned,false_spike,-90.95285909453403
+p=0.6 q_qmpc_wc4: q_abandoned,shock_drift,-395.674715317922
+p=0.6 q_qmpc_wc4: q_abandoned,stationary,-75.722754552662
+p=0.6 q_qmpc_wc4: q_abandoned,surge,-520.6158512537506
+p=0.6 q_qmpc_wc4: q_abandoned,wrong_forecast,-27.32972591553721
+p=0.6 q_qmpc_wc4: profit,collapse,-106.24257602447179
+p=0.6 q_qmpc_wc4: profit,correlated,469.7800127352763
+p=0.6 q_qmpc_wc4: profit,drift,9.029075338400435
+p=0.6 q_qmpc_wc4: profit,false_spike,-1716.4092184910144
+p=0.6 q_qmpc_wc4: profit,shock_drift,-851.0708810521159
+p=0.6 q_qmpc_wc4: profit,stationary,-577.6597723385173
+p=0.6 q_qmpc_wc4: profit,surge,607.743118062726
+p=0.6 q_qmpc_wc4: profit,wrong_forecast,-1228.2749355478852
+p=0.6 q_qmpc_wc4_pplan06: q_abandoned,collapse,-23.33355489914934
+p=0.6 q_qmpc_wc4_pplan06: q_abandoned,correlated,-174.96700480903309
+p=0.6 q_qmpc_wc4_pplan06: q_abandoned,drift,-92.07414653832322
+p=0.6 q_qmpc_wc4_pplan06: q_abandoned,false_spike,-49.81730810270595
+p=0.6 q_qmpc_wc4_pplan06: q_abandoned,shock_drift,-158.01173871053027
+p=0.6 q_qmpc_wc4_pplan06: q_abandoned,stationary,-37.66824235480612
+p=0.6 q_qmpc_wc4_pplan06: q_abandoned,surge,-239.2017459497212
+p=0.6 q_qmpc_wc4_pplan06: q_abandoned,wrong_forecast,-22.11684017233843
+p=0.6 q_qmpc_wc4_pplan06: profit,collapse,191.49729955988877
+p=0.6 q_qmpc_wc4_pplan06: profit,correlated,160.7184031302342
+p=0.6 q_qmpc_wc4_pplan06: profit,drift,554.7257121093528
+p=0.6 q_qmpc_wc4_pplan06: profit,false_spike,-164.6520396410502
+p=0.6 q_qmpc_wc4_pplan06: profit,shock_drift,176.6196701846231
+p=0.6 q_qmpc_wc4_pplan06: profit,stationary,28.09205451932503
+p=0.6 q_qmpc_wc4_pplan06: profit,surge,734.6484522956423
+p=0.6 q_qmpc_wc4_pplan06: profit,wrong_forecast,-318.9161198000278
+Shenzhen qMPC-wc4: q_abandoned,collapse,1985.9146545591302
+Shenzhen qMPC-wc4: q_abandoned,correlated,3492.0680504560346
+Shenzhen qMPC-wc4: q_abandoned,drift,2628.256890941995
+Shenzhen qMPC-wc4: q_abandoned,false_spike,1775.2822342190534
+Shenzhen qMPC-wc4: q_abandoned,shock_drift,2690.239473354091
+Shenzhen qMPC-wc4: q_abandoned,stationary,1658.0091654437251
+Shenzhen qMPC-wc4: q_abandoned,surge,3096.4905338200583
+Shenzhen qMPC-wc4: q_abandoned,wrong_forecast,1655.6089534989364
+Shenzhen qMPC-wc4: profit,collapse,-15241.840632229147
+Shenzhen qMPC-wc4: profit,correlated,-35180.54903127946
+Shenzhen qMPC-wc4: profit,drift,-22844.963800716396
+Shenzhen qMPC-wc4: profit,false_spike,-13375.761618892659
+Shenzhen qMPC-wc4: profit,shock_drift,-24875.142884301124
+Shenzhen qMPC-wc4: profit,stationary,-12646.267893961081
+Shenzhen qMPC-wc4: profit,surge,-30509.22296683851
+Shenzhen qMPC-wc4: profit,wrong_forecast,-11652.609754403456

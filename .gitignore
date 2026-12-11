@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*_tmp*
+.venv*/
+env.sh
+third_party/
+raw_results/
+my_runs/
+demo/data/parts/
+.DS_Store

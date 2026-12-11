@@ -1,0 +1,89 @@
+{
+ "ed": {
+  "kind": "ed"
+ },
+ "reactive": {
+  "kind": "reactive",
+  "k": 3
+ },
+ "mpc_point": {
+  "kind": "mpc",
+  "est": "none",
+  "H": 20,
+  "S": 1
+ },
+ "smpc": {
+  "kind": "mpc",
+  "est": "none",
+  "H": 20,
+  "S": 5,
+  "sigma": 0.1,
+  "unc": "fixed"
+ },
+ "cusum_mpc": {
+  "kind": "mpc",
+  "est": "cusum",
+  "cusum_h": 8,
+  "H": 20,
+  "S": 1
+ },
+ "mpc_ewma": {
+  "kind": "mpc",
+  "est": "ewma",
+  "alpha": 0.3,
+  "H": 20,
+  "S": 1
+ },
+ "ewma_smpc": {
+  "kind": "mpc",
+  "est": "ewma",
+  "alpha": 0.3,
+  "H": 20,
+  "S": 5,
+  "sigma": 0.1,
+  "unc": "fixed"
+ },
+ "cusum_smpc": {
+  "kind": "mpc",
+  "est": "cusum",
+  "cusum_h": 5,
+  "H": 20,
+  "S": 5,
+  "sigma": 0.1,
+  "unc": "fixed"
+ },
+ "bocpd_smpc": {
+  "kind": "mpc",
+  "est": "bocpd",
+  "hazard": 0.03333333333333333,
+  "a0": 4.0,
+  "H": 20,
+  "S": 5,
+  "unc": "posterior"
+ },
+ "bocpd_smpc_sw30": {
+  "kind": "mpc",
+  "est": "bocpd",
+  "hazard": 0.03333333333333333,
+  "a0": 4.0,
+  "H": 20,
+  "S": 5,
+  "unc": "posterior",
+  "service_bonus": 30
+ },
+ "cusum_smpc_sw30": {
+  "kind": "mpc",
+  "est": "cusum",
+  "cusum_h": 5,
+  "H": 20,
+  "S": 5,
+  "sigma": 0.1,
+  "unc": "fixed",
+  "service_bonus": 30
+ },
+ "oracle_pf": {
+  "kind": "mpc",
+  "est": "oracle",
+  "H": 20
+ }
+}

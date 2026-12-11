@@ -1,0 +1,183 @@
+{
+ "n_episodes": 480,
+ "n_seeds": 20,
+ "policies": [
+  "final_qA",
+  "ma_event",
+  "ma_timer"
+ ],
+ "machine": "macOS-26.6-arm64-arm-64bit arm64 arm python 3.11.16 jobs auto",
+ "call_rate": {
+  "ma_event": 0.5965,
+  "ma_timer": 0.58
+ },
+ "call_rate_by_regime": {
+  "ma_event": {
+   "collapse": 0.742,
+   "correlated": 0.742,
+   "drift": 0.629,
+   "false_spike": 0.226,
+   "shock_drift": 0.742,
+   "stationary": 0.207,
+   "surge": 0.742,
+   "wrong_forecast": 0.742
+  },
+  "ma_timer": {
+   "collapse": 0.58,
+   "correlated": 0.58,
+   "drift": 0.58,
+   "false_spike": 0.58,
+   "shock_drift": 0.58,
+   "stationary": 0.58,
+   "surge": 0.58,
+   "wrong_forecast": 0.58
+  }
+ },
+ "means": {
+  "final_qA": {
+   "profit": 124780.22409435466,
+   "lost": 1140.2078263228223
+  },
+  "ma_event": {
+   "profit": 123609.33343419983,
+   "lost": 1164.716722902477
+  },
+  "ma_timer": {
+   "profit": 123445.73744875038,
+   "lost": 1223.7231724812646
+  }
+ },
+ "event_vs_timer": {
+  "profit_abs": {
+   "mean": 163.59598544944294,
+   "lo": -15.859256316941526,
+   "hi": 343.0512272158274,
+   "n": 20
+  },
+  "lost_abs": {
+   "mean": -59.006449578787475,
+   "lo": -69.2398199963445,
+   "hi": -48.773079161230456,
+   "n": 20
+  },
+  "profit_rel": {
+   "mean": 0.0013252461270067046,
+   "lo": -0.0001284714777901962,
+   "hi": 0.0027789637318036053
+  },
+  "lost_rel": {
+   "mean": -0.04821878910664404,
+   "lo": -0.05658127716577548,
+   "hi": -0.0398563010475126
+  }
+ },
+ "event_vs_timer_shift_regimes": {
+  "profit_abs": {
+   "mean": 864.7624005515545,
+   "lo": 715.0253594100453,
+   "hi": 1014.4994416930637,
+   "n": 20
+  },
+  "lost_abs": {
+   "mean": -110.56854770603096,
+   "lo": -121.92333127521785,
+   "hi": -99.21376413684406,
+   "n": 20
+  },
+  "profit_rel": {
+   "mean": 0.0069321179176277245,
+   "lo": 0.005731794192674406,
+   "hi": 0.008132441642581043
+  },
+  "lost_rel": {
+   "mean": -0.07517011910774314,
+   "lo": -0.08288967815999491,
+   "hi": -0.06745056005549135
+  }
+ },
+ "event_vs_timer_quiet_regimes": {
+  "profit_abs": {
+   "mean": -1939.903259856892,
+   "lo": -2245.767308811478,
+   "hi": -1634.039210902306,
+   "n": 20
+  },
+  "lost_abs": {
+   "mean": 95.67984480294305,
+   "lo": 84.8010761552483,
+   "hi": 106.55861345063781,
+   "n": 20
+  },
+  "profit_rel": {
+   "mean": -0.016227890744789215,
+   "lo": -0.018786538112369824,
+   "hi": -0.013669243377208604
+  },
+  "lost_rel": {
+   "mean": 0.19844003658306889,
+   "lo": 0.17587746603465923,
+   "hi": 0.22100260713147857
+  }
+ },
+ "by_regime": {
+  "collapse": {
+   "profit_rel": 0.004482512050156151,
+   "lost_rel": 0.11509447071065271
+  },
+  "correlated": {
+   "profit_rel": 0.003959793145100754,
+   "lost_rel": -0.033828235908455295
+  },
+  "drift": {
+   "profit_rel": 0.0012416826859127372,
+   "lost_rel": -0.04094256706032673
+  },
+  "false_spike": {
+   "profit_rel": -0.024150844919733738,
+   "lost_rel": 0.23249357363099277
+  },
+  "shock_drift": {
+   "profit_rel": 0.0035592677579727727,
+   "lost_rel": -0.06619445598433582
+  },
+  "stationary": {
+   "profit_rel": -0.008201652922065983,
+   "lost_rel": 0.1436244653826071
+  },
+  "surge": {
+   "profit_rel": 0.022697744684064824,
+   "lost_rel": -0.14945779185638497
+  },
+  "wrong_forecast": {
+   "profit_rel": 0.003514670302371403,
+   "lost_rel": -0.07193482120367467
+  }
+ },
+ "vs_central": {
+  "ma_event": {
+   "profit_pct_of_central": 0.990616376363698,
+   "lost_vs_central": 0.02149511344672672
+  },
+  "ma_timer": {
+   "profit_pct_of_central": 0.9893053033420168,
+   "lost_vs_central": 0.07324572260460616
+  }
+ },
+ "bars": {
+  "TR-1 event loses fewer riders than timer: lost upper CI < 0": true,
+  "TR-2 event earns more than timer: profit lower CI > 0": false,
+  "TR-3 no significant harm on the other metric": true
+ },
+ "verdict": "TRIGGER EARNS ITS PLACE",
+ "sanity": {
+  "call budget matched (|event - timer| <= 0.02)": true,
+  "conservation < 1e-6": true,
+  "160 episodes per policy": true
+ },
+ "solver_failures": {
+  "final_qA": 0,
+  "ma_event": 0,
+  "ma_timer": 0
+ },
+ "max_abs_conservation_err": 5.2011728257639326e-12
+}

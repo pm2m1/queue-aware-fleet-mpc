@@ -1,0 +1,1 @@
+Fresh-seed check Fri Nov 20 23:21:30 UTC 2026: no result CSV under raw_results contains seeds 1800-1819 (scan of all *_meta.csv seed columns; 270 distinct seeds used, max 1719).

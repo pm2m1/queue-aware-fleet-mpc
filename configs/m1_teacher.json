@@ -1,0 +1,16 @@
+{
+ "teacher_rec": {
+  "kind": "recorder",
+  "est": "cusum",
+  "cusum_h": 5.0,
+  "H": 20,
+  "S": 5,
+  "sigma": 0.1,
+  "unc": "fixed",
+  "p_plan": 0.3,
+  "wait_cost": 4.0,
+  "prior": 0.5,
+  "mode": "mean",
+  "save_dir": "/home/claude/tourn/perceptron_p7_innovation_tournament/raw_results/gaps/demos"
+ }
+}

@@ -1,0 +1,146 @@
+{
+ "n_episodes": 960,
+ "n_seeds": 20,
+ "machine": "macOS-26.6-arm64-arm-64bit arm64 python 3.11.16",
+ "solver_failures": {
+  "diag_pax_fresh_K5": 0,
+  "diag_reb_fresh_K5": 0,
+  "final_qA": 0,
+  "q_cusum_smpc": 0,
+  "reactive": 0,
+  "stale_K5": 0
+ },
+ "max_abs_conservation_err": 4.462208380573429e-12,
+ "means": {
+  "diag_pax_fresh_K5": {
+   "profit": 124127.46571288715,
+   "lost": 1197.364085838867
+  },
+  "diag_reb_fresh_K5": {
+   "profit": 123248.71008841528,
+   "lost": 1314.9125957364217
+  },
+  "final_qA": {
+   "profit": 124774.36238561668,
+   "lost": 1155.968973436474
+  },
+  "q_cusum_smpc": {
+   "profit": 124391.71460785023,
+   "lost": 1382.4082642298376
+  },
+  "reactive": {
+   "profit": 105554.83191768783,
+   "lost": 1428.8741556661773
+  },
+  "stale_K5": {
+   "profit": 122646.59312452222,
+   "lost": 1360.2348456317393
+  }
+ },
+ "A_lookahead_vs_reactive": {
+  "surge": {
+   "lost_abs": {
+    "mean": 264.0627745319385,
+    "lo": 233.62707454268426,
+    "hi": 294.4984745211927,
+    "n": 20
+   },
+   "lost_rel": {
+    "mean": 0.10087475251942246,
+    "lo": 0.08924799554993501,
+    "hi": 0.1125015094889099
+   },
+   "profit_rel": {
+    "mean": 0.1969910063601149,
+    "lo": 0.1909896868431736,
+    "hi": 0.2029923258770562
+   },
+   "verdict_lookahead_loses_more_riders": "CONFIRMED"
+  },
+  "shock_drift": {
+   "lost_abs": {
+    "mean": 232.6589980044543,
+    "lo": 207.80534093380405,
+    "hi": 257.51265507510453,
+    "n": 20
+   },
+   "lost_rel": {
+    "mean": 0.14057768313371677,
+    "lo": 0.1255605569603932,
+    "hi": 0.15559480930704037
+   },
+   "profit_rel": {
+    "mean": 0.16415243087963585,
+    "lo": 0.15706435424765036,
+    "hi": 0.17124050751162131
+   },
+   "verdict_lookahead_loses_more_riders": "CONFIRMED"
+  }
+ },
+ "A_share_of_gain_from_lookahead": {
+  "profit": {
+   "mean": 0.9800906802377405,
+   "lo": 0.97698886908912,
+   "hi": 0.9831931266943088
+  },
+  "lost_riders": {
+   "mean": 0.17026386621427256,
+   "lo": 0.12309175317849741,
+   "hi": 0.21411461578635366
+  }
+ },
+ "A_share_surge_only": {
+  "profit": {
+   "mean": 0.9213247963798487,
+   "lo": 0.9125388457937336,
+   "hi": 0.9296385635196982
+  },
+  "lost_riders": {
+   "mean": -0.9522995979105264,
+   "lo": -1.163008884875156,
+   "hi": -0.7818839981384471
+  }
+ },
+ "B_stale_service": {
+  "stale_K5": {
+   "profit_pct_of_central": 98.29470636402164,
+   "lost_vs_central_pct": 17.67053241818608,
+   "lost_gap_closed": {
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   }
+  },
+  "diag_pax_fresh_K5": {
+   "profit_pct_of_central": 99.48154680147327,
+   "lost_vs_central_pct": 3.5809881885785266,
+   "lost_gap_closed": {
+    "mean": 0.7973468991294758,
+    "lo": 0.7754221595143331,
+    "hi": 0.8189053267076188
+   }
+  },
+  "diag_reb_fresh_K5": {
+   "profit_pct_of_central": 98.77727101302558,
+   "lost_vs_central_pct": 13.749817335273207,
+   "lost_gap_closed": {
+    "mean": 0.22187871820306793,
+    "lo": 0.1966599069401743,
+    "hi": 0.24444536511968284
+   }
+  },
+  "pax_minus_reb_lost": {
+   "mean": -117.54850989755502,
+   "lo": -126.16730287786382,
+   "hi": -108.92971691724622,
+   "n": 20
+  },
+  "pax_minus_reb_profit": {
+   "mean": 878.7556244718442,
+   "lo": 719.791367978462,
+   "hi": 1037.7198809652264,
+   "n": 20
+  },
+  "verdict": "CONFIRMED: stale service causes most of the loss"
+ }
+}

@@ -1,0 +1,12 @@
+52aa4d453b42cd9a8e9d7243c22d6d480c8343620b55e04d1c64b0e4c903e6ba  decisions/preregistration_s3b.md
+d66e88e11efdb8c804a162b72d5162817158d8ef72ebfe5a00746b168e2f069e  experiments/run_confirm_s3b.py
+65fe47112b823cf9e39608eeb61bf6c2a889f567f4a7533fcf65527c0e804b63  configs/confirm_queue_shenzhen.json
+8cb939c4f764cb3fe4a013d06c12021e968c0316db87255c5e27561122bdc814  policies/mpc_lp_queue.py
+2e75bd51432587e08e221868300c54e0ba8cec509d22b1b43ca67d843c7f785f  policies/policies_v3.py
+842c228b5515d22c4026ea01903e6a8dbda7c9c8401359018dc503b21e0e67a5  experiments/run_v3.py
+685314583d17b52c996fc0903d2b974154b5d4b28847ad694f86c8640d5ab221  experiments/analyze_confirm.py
+Tue Oct 20 13:38:47 UTC 2026
+fresh seeds 710-719 verified unused Tue Oct 20 13:39:00 UTC 2026
+# S3b analysis script hashed before results:
+2d68bb935bad18bcd4c5efaf1023af902463cf11f3419b6b3e0480a34d36eb17  experiments/analyze_s3b.py
+Tue Oct 20 13:39:07 UTC 2026

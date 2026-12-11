@@ -1,0 +1,14 @@
+{
+ "ma_timer": {
+  "kind": "ma_timer",
+  "est": "cusum",
+  "cusum_h": 5.0,
+  "H": 20,
+  "S": 5,
+  "sigma": 0.1,
+  "unc": "fixed",
+  "p_plan": 0.3,
+  "wait_cost": 4.0,
+  "rate": 0.597
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "q_cusum_smpc": {
+  "kind": "mpc",
+  "est": "cusum",
+  "cusum_h": 5.0,
+  "H": 20,
+  "S": 5,
+  "sigma": 0.1,
+  "unc": "fixed"
+ },
+ "q_qmpc_wc4": {
+  "kind": "queue_mpc",
+  "est": "cusum",
+  "cusum_h": 5.0,
+  "H": 20,
+  "S": 5,
+  "sigma": 0.1,
+  "unc": "fixed",
+  "p_plan": 0.3,
+  "wait_cost": 4.0
+ }
+}

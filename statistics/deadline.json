@@ -1,0 +1,314 @@
+{
+ "n_episodes": 640,
+ "max_abs_conservation_err": 4.092726157978177e-12,
+ "by_p": {
+  "2": {
+   "max_wait_min": 3.0,
+   "regimes": [
+    "collapse",
+    "correlated",
+    "drift",
+    "false_spike",
+    "shock_drift",
+    "stationary",
+    "surge",
+    "wrong_forecast"
+   ],
+   "complete": true,
+   "lost_base": 1377.43125,
+   "lost_ours": 1119.3560653540655,
+   "lost_rel": {
+    "mean": -0.1873597572626108,
+    "lo": -0.2042890809752563,
+    "hi": -0.17043043354996532
+   },
+   "lost_abs": {
+    "mean": -258.0751846459346,
+    "lo": -281.39416416909853,
+    "hi": -234.75620512277067,
+    "n": 10
+   },
+   "profit_base": 124650.70437500002,
+   "profit_rel": {
+    "mean": 0.005891351307979101,
+    "lo": 0.0033905001696490807,
+    "hi": 0.008392202446309121
+   },
+   "profit_abs": {
+    "mean": 734.3610902601725,
+    "lo": 422.62823433031497,
+    "hi": 1046.0939461900302,
+    "n": 10
+   },
+   "wait_mean_min": {
+    "final_qA": 0.44468671478267663,
+    "q_cusum_smpc": 0.4760475650217173
+   },
+   "by_regime": {
+    "collapse": {
+     "lost_rel": -0.3159950886855969,
+     "profit_rel": 0.006404000428184377
+    },
+    "correlated": {
+     "lost_rel": -0.12260980074046379,
+     "profit_rel": 0.011260088468196625
+    },
+    "drift": {
+     "lost_rel": -0.17832146004678298,
+     "profit_rel": 0.008140487752404656
+    },
+    "false_spike": {
+     "lost_rel": -0.16936359235136722,
+     "profit_rel": 0.002896077000969511
+    },
+    "shock_drift": {
+     "lost_rel": -0.2339114237187471,
+     "profit_rel": 3.616687536505775e-05
+    },
+    "stationary": {
+     "lost_rel": -0.24002590294655496,
+     "profit_rel": 0.003228945045505594
+    },
+    "surge": {
+     "lost_rel": -0.23334052404652728,
+     "profit_rel": 0.01714810220884557
+    },
+    "wrong_forecast": {
+     "lost_rel": -0.13438300124217847,
+     "profit_rel": -0.004501619395601547
+    }
+   }
+  },
+  "3": {
+   "max_wait_min": 6.0,
+   "regimes": [
+    "collapse",
+    "correlated",
+    "drift",
+    "false_spike",
+    "shock_drift",
+    "stationary",
+    "surge",
+    "wrong_forecast"
+   ],
+   "complete": true,
+   "lost_base": 1238.559375,
+   "lost_ours": 985.8184781161748,
+   "lost_rel": {
+    "mean": -0.20406038013625727,
+    "lo": -0.22364581542169518,
+    "hi": -0.18447494485081933
+   },
+   "lost_abs": {
+    "mean": -252.74089688382523,
+    "lo": -276.99862137006016,
+    "hi": -228.48317239759027,
+    "n": 10
+   },
+   "profit_base": 125050.8859375,
+   "profit_rel": {
+    "mean": 0.011219630208713454,
+    "lo": 0.008626506565177805,
+    "hi": 0.013812753852249102
+   },
+   "profit_abs": {
+    "mean": 1403.0246974907554,
+    "lo": 1078.7522885211447,
+    "hi": 1727.2971064603662,
+    "n": 10
+   },
+   "wait_mean_min": {
+    "final_qA": 0.8550171993661557,
+    "q_cusum_smpc": 0.9208177061065885
+   },
+   "by_regime": {
+    "collapse": {
+     "lost_rel": -0.3668239498748373,
+     "profit_rel": 0.006774553044272902
+    },
+    "correlated": {
+     "lost_rel": -0.11697078301326648,
+     "profit_rel": 0.01577962470341097
+    },
+    "drift": {
+     "lost_rel": -0.16697784640308772,
+     "profit_rel": 0.015586613007813539
+    },
+    "false_spike": {
+     "lost_rel": -0.2063879511292521,
+     "profit_rel": 0.006937412267401793
+    },
+    "shock_drift": {
+     "lost_rel": -0.2620381026648553,
+     "profit_rel": 0.006399717571357352
+    },
+    "stationary": {
+     "lost_rel": -0.30271413150983223,
+     "profit_rel": 0.007201716908089724
+    },
+    "surge": {
+     "lost_rel": -0.25140823284120656,
+     "profit_rel": 0.024798167903488738
+    },
+    "wrong_forecast": {
+     "lost_rel": -0.22475528685538992,
+     "profit_rel": 0.0020033404868029714
+    }
+   }
+  },
+  "4": {
+   "max_wait_min": 9.0,
+   "regimes": [
+    "collapse",
+    "correlated",
+    "drift",
+    "false_spike",
+    "shock_drift",
+    "stationary",
+    "surge",
+    "wrong_forecast"
+   ],
+   "complete": true,
+   "lost_base": 1125.534375,
+   "lost_ours": 882.9465208335878,
+   "lost_rel": {
+    "mean": -0.2155312707942947,
+    "lo": -0.23494069140732018,
+    "hi": -0.19612185018126924
+   },
+   "lost_abs": {
+    "mean": -242.58785416641223,
+    "lo": -264.433824265206,
+    "hi": -220.74188406761849,
+    "n": 10
+   },
+   "profit_base": 125303.4246875,
+   "profit_rel": {
+    "mean": 0.014032411486543099,
+    "lo": 0.0119944935016457,
+    "hi": 0.0160703294714405
+   },
+   "profit_abs": {
+    "mean": 1758.3092158880631,
+    "lo": 1502.9511131481702,
+    "hi": 2013.667318627956,
+    "n": 10
+   },
+   "wait_mean_min": {
+    "final_qA": 1.2172710116784597,
+    "q_cusum_smpc": 1.3098077213046604
+   },
+   "by_regime": {
+    "collapse": {
+     "lost_rel": -0.40712703896529573,
+     "profit_rel": 0.007285234586076098
+    },
+    "correlated": {
+     "lost_rel": -0.10657425673346013,
+     "profit_rel": 0.01690899801624254
+    },
+    "drift": {
+     "lost_rel": -0.1882554412648481,
+     "profit_rel": 0.019601798181628632
+    },
+    "false_spike": {
+     "lost_rel": -0.27303972647471614,
+     "profit_rel": 0.009589160232836975
+    },
+    "shock_drift": {
+     "lost_rel": -0.2797465824022936,
+     "profit_rel": 0.01039984475150124
+    },
+    "stationary": {
+     "lost_rel": -0.34154487926449345,
+     "profit_rel": 0.009388025015158412
+    },
+    "surge": {
+     "lost_rel": -0.25612158943097757,
+     "profit_rel": 0.02887927179559348
+    },
+    "wrong_forecast": {
+     "lost_rel": -0.29236663163453475,
+     "profit_rel": 0.005209905115477881
+    }
+   }
+  },
+  "5": {
+   "max_wait_min": 12.0,
+   "regimes": [
+    "collapse",
+    "correlated",
+    "drift",
+    "false_spike",
+    "shock_drift",
+    "stationary",
+    "surge",
+    "wrong_forecast"
+   ],
+   "complete": true,
+   "lost_base": 1038.515625,
+   "lost_ours": 804.8763700913995,
+   "lost_rel": {
+    "mean": -0.22497423176334055,
+    "lo": -0.24461618180330666,
+    "hi": -0.20533228172337442
+   },
+   "lost_abs": {
+    "mean": -233.63925490860046,
+    "lo": -254.03772693057465,
+    "hi": -213.24078288662628,
+    "n": 10
+   },
+   "profit_base": 125431.44968750002,
+   "profit_rel": {
+    "mean": 0.015173056861054666,
+    "lo": 0.013326892060224745,
+    "hi": 0.017019221661884586
+   },
+   "profit_abs": {
+    "mean": 1903.1785182729552,
+    "lo": 1671.6113909428236,
+    "hi": 2134.745645603087,
+    "n": 10
+   },
+   "wait_mean_min": {
+    "final_qA": 1.4799265152055443,
+    "q_cusum_smpc": 1.6242487252112703
+   },
+   "by_regime": {
+    "collapse": {
+     "lost_rel": -0.4516976623012081,
+     "profit_rel": 0.007451909775092011
+    },
+    "correlated": {
+     "lost_rel": -0.09409342426856641,
+     "profit_rel": 0.018035103213644346
+    },
+    "drift": {
+     "lost_rel": -0.2103210704896617,
+     "profit_rel": 0.020933255078001766
+    },
+    "false_spike": {
+     "lost_rel": -0.3143134709876659,
+     "profit_rel": 0.0111958032394684
+    },
+    "shock_drift": {
+     "lost_rel": -0.3149901017978412,
+     "profit_rel": 0.011388635808803128
+    },
+    "stationary": {
+     "lost_rel": -0.3837658789294735,
+     "profit_rel": 0.01028060588802173
+    },
+    "surge": {
+     "lost_rel": -0.24535354883250599,
+     "profit_rel": 0.02968229495089472
+    },
+    "wrong_forecast": {
+     "lost_rel": -0.36548484385103525,
+     "profit_rel": 0.007252208341964598
+    }
+   }
+  }
+ }
+}

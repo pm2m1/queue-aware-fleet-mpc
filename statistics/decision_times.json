@@ -1,0 +1,20 @@
+{
+ "final_qA": {
+  "n_steps": 7840,
+  "mean_ms": 550.2,
+  "p95_ms_all_steps": 740.8,
+  "p95_ms_mean_of_episodes": 660.0
+ },
+ "ma_event": {
+  "n_steps": 7840,
+  "mean_ms": 328.5,
+  "p95_ms_all_steps": 727.9,
+  "p95_ms_mean_of_episodes": 643.4
+ },
+ "ma_timer": {
+  "n_steps": 7840,
+  "mean_ms": 384.1,
+  "p95_ms_all_steps": 772.5,
+  "p95_ms_mean_of_episodes": 761.5
+ }
+}

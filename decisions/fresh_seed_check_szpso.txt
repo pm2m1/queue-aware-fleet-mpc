@@ -1,0 +1,1 @@
+Fresh-seed check 2026-11-23 19:14 UTC: seeds 2000-2019 in any stored result: [] (290 distinct seeds, max 1819).

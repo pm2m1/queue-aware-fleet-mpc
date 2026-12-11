@@ -1,0 +1,177 @@
+{
+ "n_new_episodes": 480,
+ "scenarios": [
+  "collapse",
+  "correlated",
+  "drift",
+  "false_spike",
+  "shock_drift",
+  "stationary",
+  "surge",
+  "wrong_forecast"
+ ],
+ "n_seeds": 20,
+ "reactive_repro_n": 160,
+ "reactive_repro_max_abs_diff_profit": 0.0,
+ "reactive_repro_max_abs_diff_lost": 0.0,
+ "max_abs_conservation_err": 5.7980287238024175e-12,
+ "reb_lp_failures": {
+  "ed": 1665,
+  "ed_fluid": 0,
+  "reactive": 0
+ },
+ "reb_lp_failure_step_frac": {
+  "ed": 0.208125,
+  "ed_fluid": 0.0,
+  "reactive": 0.0
+ },
+ "means": {
+  "ed": {
+   "profit": 99570.53553881242,
+   "lost": 2160.672985808612
+  },
+  "ed_fluid": {
+   "profit": 102205.18246719471,
+   "lost": 2006.186386132308
+  },
+  "final_qA": {
+   "profit": 125029.32443176587,
+   "lost": 1136.1790133217132
+  },
+  "reactive": {
+   "profit": 105030.52036652547,
+   "lost": 1429.106598085853
+  }
+ },
+ "central_vs_ed_fluid": {
+  "profit_abs": {
+   "mean": 22824.14196457115,
+   "lo": 22432.443635840616,
+   "hi": 23215.840293301684,
+   "n": 20
+  },
+  "lost_abs": {
+   "mean": -870.0073728105948,
+   "lo": -882.0214759001576,
+   "hi": -857.993269721032,
+   "n": 20
+  },
+  "profit_rel": {
+   "mean": 0.22331687507037254,
+   "lo": 0.21948440474670514,
+   "hi": 0.22714934539403991
+  },
+  "lost_rel": {
+   "mean": -0.4336622852315667,
+   "lo": -0.43965081310345827,
+   "hi": -0.4276737573596751
+  }
+ },
+ "central_vs_ed_verbatim": {
+  "profit_abs": {
+   "mean": 25458.78889295346,
+   "lo": 24854.440788996228,
+   "hi": 26063.136996910693,
+   "n": 20
+  },
+  "lost_abs": {
+   "mean": -1024.4939724868984,
+   "lo": -1046.4356505588073,
+   "hi": -1002.5522944149895,
+   "n": 20
+  },
+  "profit_rel": {
+   "mean": 0.2556859692999208,
+   "lo": 0.24961642171049703,
+   "hi": 0.26175551688934456
+  },
+  "lost_rel": {
+   "mean": -0.47415503373986556,
+   "lo": -0.4843100540580825,
+   "hi": -0.46400001342164865
+  }
+ },
+ "central_vs_ed_fluid_surge": {
+  "profit_abs": {
+   "mean": 27756.28379336836,
+   "lo": 27258.444353348103,
+   "hi": 28254.123233388615,
+   "n": 20
+  },
+  "lost_abs": {
+   "mean": -1131.1960414196658,
+   "lo": -1168.0343060597802,
+   "hi": -1094.3577767795514,
+   "n": 20
+  },
+  "profit_rel": 0.23749892362906383,
+  "lost_rel": -0.3312703107959119
+ },
+ "ed_fluid_vs_reactive": {
+  "profit_abs": {
+   "mean": -2825.337899330777,
+   "lo": -3865.8056328833145,
+   "hi": -1784.8701657782394,
+   "n": 20
+  },
+  "lost_abs": {
+   "mean": 577.0797880464547,
+   "lo": 547.9658992437452,
+   "hi": 606.1936768491643,
+   "n": 20
+  },
+  "profit_rel": {
+   "mean": -0.026900160919618245,
+   "lo": -0.036806497953097775,
+   "hi": -0.016993823886138713
+  },
+  "lost_rel": {
+   "mean": 0.4038045789022288,
+   "lo": 0.38343248850553996,
+   "hi": 0.42417666929891773
+  }
+ },
+ "by_regime": {
+  "collapse": {
+   "profit_rel": 0.17076647935187528,
+   "lost_rel": -0.6577866103787484
+  },
+  "correlated": {
+   "profit_rel": 0.2460666813755672,
+   "lost_rel": -0.24486502291569123
+  },
+  "drift": {
+   "profit_rel": 0.22543086477568663,
+   "lost_rel": -0.5073695007742929
+  },
+  "false_spike": {
+   "profit_rel": 0.23070687277193902,
+   "lost_rel": -0.6118166087300172
+  },
+  "shock_drift": {
+   "profit_rel": 0.21030217809024454,
+   "lost_rel": -0.344521230815514
+  },
+  "stationary": {
+   "profit_rel": 0.23209056546554652,
+   "lost_rel": -0.7445123352532382
+  },
+  "surge": {
+   "profit_rel": 0.23749892362906388,
+   "lost_rel": -0.33127031079591196
+  },
+  "wrong_forecast": {
+   "profit_rel": 0.21814915895669018,
+   "lost_rel": -0.7119434933520338
+  }
+ },
+ "bars": {
+  "ED-1 central vs ed_fluid, 8 regimes: profit lower CI > 0": true,
+  "ED-2 central vs ed_fluid, 8 regimes: lost-rider upper CI < 0": true,
+  "ED-3 central vs ed_fluid, surge: profit lower CI > 0": true
+ },
+ "sanity": {
+  "reactive reproduces stored (max diff < 1e-6), 160 episodes": true,
+  "conservation < 1e-6": true
+ }
+}

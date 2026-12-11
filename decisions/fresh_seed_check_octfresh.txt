@@ -1,0 +1,1 @@
+Fresh-seed check 2026-11-21 12:38 UTC: seeds 1900-1919 in any stored result: [] (290 distinct seeds used, max 1819). Mac-only runs since 21 Nov used 1300-1319 and 1800-1819.

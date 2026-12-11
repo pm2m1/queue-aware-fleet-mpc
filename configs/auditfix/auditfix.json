@@ -1,0 +1,73 @@
+{
+ "final_qA": {
+  "kind": "lbl",
+  "est": "cusum",
+  "cusum_h": 5.0,
+  "H": 20,
+  "S": 5,
+  "sigma": 0.1,
+  "unc": "fixed",
+  "p_plan": 0.3,
+  "wait_cost": 4.0,
+  "prior": 0.5,
+  "mode": "mean"
+ },
+ "q_cusum_smpc": {
+  "kind": "mpc",
+  "est": "cusum",
+  "cusum_h": 5.0,
+  "H": 20,
+  "S": 5,
+  "sigma": 0.1,
+  "unc": "fixed"
+ },
+ "reactive": {
+  "kind": "reactive_fluid",
+  "k": 3
+ },
+ "stale_K5": {
+  "kind": "psm",
+  "est": "cusum",
+  "cusum_h": 5.0,
+  "H": 20,
+  "S": 5,
+  "sigma": 0.1,
+  "unc": "fixed",
+  "p_plan": 0.3,
+  "wait_cost": 4.0,
+  "prior": 0.5,
+  "mode": "mean",
+  "K": 5,
+  "serve": "greedy"
+ },
+ "diag_pax_fresh_K5": {
+  "kind": "dma",
+  "est": "cusum",
+  "cusum_h": 5.0,
+  "H": 20,
+  "S": 5,
+  "sigma": 0.1,
+  "unc": "fixed",
+  "p_plan": 0.3,
+  "wait_cost": 4.0,
+  "prior": 0.5,
+  "mode": "mean",
+  "K": 5,
+  "dmode": "pax_fresh"
+ },
+ "diag_reb_fresh_K5": {
+  "kind": "dma",
+  "est": "cusum",
+  "cusum_h": 5.0,
+  "H": 20,
+  "S": 5,
+  "sigma": 0.1,
+  "unc": "fixed",
+  "p_plan": 0.3,
+  "wait_cost": 4.0,
+  "prior": 0.5,
+  "mode": "mean",
+  "K": 5,
+  "dmode": "reb_fresh"
+ }
+}

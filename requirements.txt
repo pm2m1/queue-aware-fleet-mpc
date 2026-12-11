@@ -1,0 +1,10 @@
+# Pinned to the environment that produced every result in this repo (environment_manifest.txt), Python 3.11.
+# torch + torch_geometric are only needed because RL4AMOD's simulator imports them; our policies don't use them.
+numpy==1.26.4
+scipy==1.13.0
+pandas==2.2.1
+networkx==3.3
+PuLP==2.9.0
+matplotlib==3.9.0
+torch==2.3.0
+torch_geometric==2.5.3

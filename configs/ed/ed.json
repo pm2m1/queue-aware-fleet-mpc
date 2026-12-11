@@ -1,0 +1,5 @@
+{
+ "ed": {"kind": "ed"},
+ "ed_fluid": {"kind": "ed_fluid"},
+ "reactive": {"kind": "reactive_fluid", "k": 3}
+}

@@ -1,0 +1,790 @@
+<title>Fleet Demo: when demand shifts</title>
+<meta name="description" content="Queue-aware look-ahead vs baselines when city demand shifts: recorded RL4AMOD episodes, Brooklyn and Shenzhen.">
+<style>
+:root {
+  --page: #D9D6CF; --panel: #F4F3F0; --ink: #22201D; --muted: #55514B; --faint: #625E57; --rule: #C6C1B7; --well: #E7E4DE;
+  --edge: #D3CEC4; --node: #F4F3F0; --node-ring: #8E887E;
+  --ours: #A8711F; --pso: #008A7F; --event: #6E50B0; --strong: #35322E; --reactive: #8A857C;
+  --wait: #C4453A; --wait-fill: rgba(196,69,58,.2); --alarm: #C4453A; --shift: #956110;
+  --good: #1F7A4D; --bad: #B3382E; --focus: #2457C5; --ours-ink: #7E520C; --pso-ink: #00625A; --event-ink: #553C98;
+  --shadow: none;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --page: #2A2724; --panel: #33302C; --ink: #F1EEE8; --muted: #C2BBB0; --faint: #ADA69B; --rule: #4A4540; --well: #3D3935;
+  --edge: #4A4540; --node: #33302C; --node-ring: #9A9286;
+  --ours: #BB8532; --pso: #2AA396; --event: #9982D6; --strong: #C9C3B9; --reactive: #8F887D;
+  --wait: #EE7466; --wait-fill: rgba(238,116,102,.24); --alarm: #EE7466; --shift: #DDB063;
+  --good: #6FD39C; --bad: #F28B7F; --focus: #8DB0FF; --ours-ink: #E3B062; --pso-ink: #55C7BA; --event-ink: #BBA9F0;
+  --shadow: none; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --page: #2A2724; --panel: #33302C; --ink: #F1EEE8; --muted: #C2BBB0; --faint: #ADA69B; --rule: #4A4540; --well: #3D3935;
+  --edge: #4A4540; --node: #33302C; --node-ring: #9A9286;
+  --ours: #BB8532; --pso: #2AA396; --event: #9982D6; --strong: #C9C3B9; --reactive: #8F887D;
+  --wait: #EE7466; --wait-fill: rgba(238,116,102,.24); --alarm: #EE7466; --shift: #DDB063;
+  --good: #6FD39C; --bad: #F28B7F; --focus: #8DB0FF; --ours-ink: #E3B062; --pso-ink: #55C7BA; --event-ink: #BBA9F0;
+  --shadow: none; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--page); color: var(--ink);
+  font: 15px/1.4 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-feature-settings: "tnum" 1; -webkit-font-smoothing: antialiased; }
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+.num { font-variant-numeric: tabular-nums; }
+
+.app { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; gap: 10px; min-height: 100vh;
+  padding-block: 14px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* ---------- header ---------- */
+.top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.top > * { flex: none; } .top > .title { flex: 1 1 auto; }
+.title { margin-right: auto; min-width: 0; }
+.title h1 { margin: 0; font-size: 26px; line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+.title p { margin: 3px 0 0; color: var(--ink); font-size: 15px; }
+.title p b { font-weight: 700; }
+.seg { display: inline-flex; background: var(--well); border: 1px solid var(--rule); border-radius: 8px; padding: 3px; }
+.seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.btn { border: 1px solid var(--rule); background: var(--panel); border-radius: 8px; padding: 7px 14px; cursor: pointer; font-weight: 600; white-space: nowrap; }
+.btn:hover { border-color: var(--faint); }
+.btn.primary { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+.btn:disabled { opacity: .5; cursor: default; }
+
+/* ---------- shift selector ---------- */
+.shifts { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: var(--panel); border: 1px solid var(--rule);
+  border-radius: 10px; padding: 8px 12px; box-shadow: var(--shadow); }
+.chips { display: flex; gap: 4px; flex-wrap: wrap; }
+.chip { border: 1px solid transparent; background: transparent; border-radius: 6px; padding: 5px 10px; cursor: pointer; color: var(--muted); font-weight: 600; font-size: 14px; }
+.chip kbd { font: inherit; color: var(--faint); margin-right: 4px; font-weight: 500; }
+.chip:hover { background: var(--well); }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.chip[aria-pressed="true"] kbd { color: inherit; opacity: .6; }
+.shiftdesc { color: var(--muted); font-size: 13px; min-width: 0; flex: 1 1 220px; text-align: right; }
+
+
+/* ---------- board ---------- */
+.board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(380px, .95fr); gap: 10px; min-height: 0; }
+.side, .rail { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; box-shadow: var(--shadow); min-width: 0; min-height: 0; }
+@media (min-width: 960px) {
+  #sideA { border-radius: 10px 0 0 10px; border-right: 0; }
+  #sideB { border-radius: 0 10px 10px 0; border-left: 1px solid var(--rule); margin-left: -10px; position: relative; }
+  .side .tag { font-weight: 800; font-size: 13px; color: var(--muted); width: 18px; flex: none; }
+}
+.side .tag { font-weight: 800; font-size: 13px; color: var(--muted); }
+.side { display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); padding: 12px 12px 10px; }
+.sidehead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.swatch { width: 14px; height: 4px; border-radius: 2px; flex: none; }
+.sidehead select { border: 1px solid var(--rule); background: var(--panel); border-radius: 6px; padding: 5px 8px; font-weight: 700; font-size: 15px; max-width: 100%; min-width: 0; flex: 1 1 180px; }
+.mode { font-size: 13px; font-weight: 600; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--rule); color: var(--muted); white-space: nowrap; }
+.mode.plan { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+.mode.alone { border-style: dashed; color: var(--ink); }
+.sidesub { grid-column: 1 / -1; color: var(--muted); font-size: 13px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+.mapwrap { position: relative; min-height: 220px; }
+.mapwrap > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid var(--rule); padding-top: 8px; }
+.stat .k { color: var(--muted); font-size: 12.5px; }
+.stat .v { font-size: 24px; font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; }
+.stat .d { font-size: 12.5px; color: var(--muted); }
+.up { color: var(--bad); } .down { color: var(--good); }
+.stat .d.good { color: var(--good); } .stat .d.bad { color: var(--bad); }
+
+/* map marks */
+.edge { stroke: var(--edge); stroke-width: 1.2; }
+.zone circle.n { fill: var(--node); stroke: var(--node-ring); stroke-width: 1.5; }
+.zone text.idle { font-size: 12px; font-weight: 700; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+circle.q { fill: var(--wait-fill); stroke: var(--wait); stroke-width: 1.2; }
+.zone circle.shift { fill: none; stroke: var(--shift); stroke-width: 2; stroke-dasharray: 4 3; }
+.zone circle.alarm { fill: none; stroke: var(--alarm); stroke-width: 3; }
+@media (prefers-reduced-motion: no-preference) { .zone circle.alarm.fresh { animation: ping 1.1s ease-out 1; transform-box: fill-box; transform-origin: center; } }
+@keyframes ping { from { stroke-width: 9; opacity: .25; } to { stroke-width: 3; opacity: 1; } }
+.flow { fill: none; stroke-linecap: round; opacity: .8; }
+
+.moment { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); z-index: 4; pointer-events: none;
+  background: var(--ink); color: var(--panel); border-radius: 8px; padding: 8px 14px; font-weight: 700; font-size: 15px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.22); white-space: nowrap; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; }
+.moment small { font-weight: 500; opacity: .8; margin-left: 8px; }
+@media (prefers-reduced-motion: no-preference) { .moment { animation: momentIn .35s ease-out 1; } }
+@keyframes momentIn { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.board { position: relative; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: 12.5px; align-items: center; }
+.maplegend { position: absolute; left: 0; bottom: 0; right: 0; pointer-events: none; }
+.legend svg { vertical-align: middle; margin-right: 5px; }
+
+/* ---------- rail ---------- */
+.rail { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto 1fr auto; padding: 12px 14px; gap: 6px; }
+.rail h2 { margin: 0; font-size: 16px; font-weight: 700; }
+.railhead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.railhead .seg button { padding: 3px 10px; font-size: 13px; }
+.race { display: grid; gap: 7px; margin: 4px 0 2px; }
+.lane { display: grid; grid-template-columns: 118px 1fr 62px 58px; align-items: center; gap: 8px; font-size: 13.5px; }
+.lane .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lane .track { height: 14px; background: var(--well); border-radius: 3px; position: relative; overflow: hidden; }
+.lane .bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 3px 3px 0; }
+.lane .val { text-align: right; font-weight: 700; font-size: 15px; }
+.lane .rel { text-align: right; font-size: 12.5px; color: var(--muted); }
+.lane.ours .name, .lane.ours .val { color: var(--ours-ink); }
+.chartbox { position: relative; min-height: 150px; }
+.chartbox svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 7px 9px; font-size: 12.5px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.14); min-width: 170px; z-index: 5; }
+.tip div { display: flex; justify-content: space-between; gap: 12px; }
+.calls h3, .charth { margin: 4px 0 4px; font-size: 13.5px; font-weight: 700; }
+.callrow { display: grid; grid-template-columns: 110px 1fr 42px; align-items: center; gap: 8px; font-size: 12.5px; margin: 3px 0; }
+.callrow .cells { display: grid; gap: 1px; height: 16px; }
+.cell { border-radius: 1px; background: var(--well); position: relative; }
+.cell.on { background: currentColor; }
+.cell.future { opacity: .35; }
+.cell.al::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; background: var(--alarm); }
+.callrow .pct { text-align: right; font-weight: 700; }
+
+/* ---------- transport ---------- */
+.transport { display: grid; grid-template-columns: auto auto 1fr auto auto; gap: 14px; align-items: center; background: var(--panel);
+  border: 1px solid var(--rule); border-radius: 10px; padding: 8px 12px; box-shadow: var(--shadow); }
+.play { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--ink); color: var(--panel); cursor: pointer; display: grid; place-items: center; }
+.clock { font-size: 22px; font-weight: 700; min-width: 86px; }
+.clock small { font-size: 13px; color: var(--muted); font-weight: 500; }
+.scrub { position: relative; height: 34px; }
+.scrub input { position: absolute; inset: 8px 0 0; width: 100%; margin: 0; accent-color: var(--ink); }
+.scrub .mark { position: absolute; top: 0; font-size: 11.5px; color: var(--shift); font-weight: 700; transform: translateX(-50%); white-space: nowrap; }
+.scrub .tick { position: absolute; top: 14px; width: 2px; height: 14px; background: var(--shift); transform: translateX(-1px); }
+.transport select { border: 1px solid var(--rule); background: var(--panel); border-radius: 6px; padding: 5px 8px; }
+.keys { color: var(--faint); font-size: 12.5px; white-space: nowrap; }
+
+[hidden] { display: none !important; }
+/* ---------- tour band (replaces the shift selector while the tour runs) ---------- */
+.tour { display: grid; grid-template-columns: minmax(200px, 270px) 1fr auto; gap: 18px; align-items: center;
+  background: var(--ink); color: var(--panel); border-radius: 10px; padding: 10px 14px; }
+.tour .step { font-size: 12.5px; opacity: .7; font-weight: 600; }
+.tour h2 { margin: 2px 0 0; font-size: 19px; line-height: 1.2; text-wrap: balance; }
+.tour p { margin: 0; font-size: 14.5px; line-height: 1.4; }
+.tour .result { font-size: 15.5px; font-weight: 700; margin-top: 4px; line-height: 1.35; }
+.tour .result.wait { opacity: .8; font-weight: 500; font-size: 14px; }
+.tour .nav { display: flex; gap: 8px; }
+.tour .nav button { background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 7px; padding: 6px 12px; cursor: pointer; font-weight: 600; white-space: nowrap; }
+.tour .nav button:disabled { opacity: .35; cursor: default; }
+.tour .nav button.go { background: var(--panel); color: var(--ink); border-color: var(--panel); }
+.tour .ev { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 18px; margin-top: 6px; }
+.tour .ev div { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; border-top: 1px solid rgba(127,127,127,.35); padding-top: 3px; }
+.tour .ev b { white-space: nowrap; }
+.app.touring .shifts { display: none; }
+@media (max-width: 959px) { .tour { grid-template-columns: 1fr; } .tour .ev { grid-template-columns: 1fr; } }
+
+/* ---------- results / live dialogs ---------- */
+dialog { border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); color: var(--ink); padding: 18px 20px; width: min(1180px, 94vw); max-width: 94vw; }
+dialog::backdrop { background: rgba(10,12,16,.45); }
+dialog h2 { margin: 0 0 4px; font-size: 20px; }
+dialog p { color: var(--muted); margin: 0 0 12px; font-size: 14px; }
+.tablewrap { overflow-x: auto; }
+table.res { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+table.res th { text-align: right; font-weight: 600; color: var(--muted); padding: 6px 10px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+table.res td { text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+table.res th:first-child, table.res td:first-child { text-align: left; }
+table.res tr.ours td { font-weight: 700; }
+.dlgfoot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; color: var(--faint); font-size: 12.5px; flex-wrap: wrap; }
+.liveform { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.liveform input { width: 110px; border: 1px solid var(--rule); border-radius: 6px; padding: 6px 8px; background: var(--panel); }
+.livestatus { font-size: 13px; color: var(--muted); }
+.livepill { display: none; font-size: 13px; font-weight: 700; color: var(--bad); }
+.livepill.on { display: inline; }
+
+.foot { color: var(--faint); font-size: 12.5px; display: flex; gap: 14px; flex-wrap: wrap; justify-content: space-between; }
+
+/* projector screens: fit one screen, no scroll. On very large screens the stage is scaled up for legibility. */
+@media (min-width: 1760px) and (min-height: 990px) { :root { --stage-zoom: 1.22; } }
+@media (min-width: 2400px) and (min-height: 1300px) { :root { --stage-zoom: 1.6; } }
+@media (min-width: 960px) and (min-height: 680px) {
+  .app { zoom: var(--stage-zoom, 1); height: calc(100vh / var(--stage-zoom, 1)); min-height: 0; overflow: hidden; }
+  .board { height: 100%; }
+}
+@media (min-width: 960px) { .top { flex-wrap: nowrap; } .title p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+@media (min-width: 960px) and (max-height: 820px) {
+  .app { gap: 8px; padding-block: 10px; }
+  .title h1 { font-size: 22px; } .title p { font-size: 14px; }
+  .shifts { padding: 5px 10px; } .chip { padding: 4px 8px; font-size: 13.5px; }
+  .sidesub { display: none; } .side { padding: 10px 10px 8px; }
+  .stat .v { font-size: 20px; } .stat .d { font-size: 12px; }
+  .lane { font-size: 13px; } .race { gap: 5px; }
+  .callrow .cells { height: 12px; } .callrow { margin: 2px 0; }
+  .transport { padding: 6px 10px; } .play { width: 34px; height: 34px; } .clock { font-size: 19px; }
+}
+@media (min-width: 960px) and (max-width: 1199px) {
+  .board { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(300px, .85fr); gap: 8px; }
+  .title h1 { font-size: 20px; } .title p { font-size: 13px; }
+  .seg button { padding: 5px 10px; } .btn { padding: 6px 10px; }
+  .shiftdesc { display: none; } .chip { padding: 4px 6px; font-size: 13px; }
+  .lane { grid-template-columns: 92px minmax(0, 1fr) 46px 48px; gap: 6px; font-size: 12.5px; } .lane .val { font-size: 14px; } .lane .rel { font-size: 11.5px; }
+  .railhead .seg button { padding: 2px 7px; font-size: 12px; } .charth { font-size: 12.5px; }
+  .stats { gap: 4px; } .stat .v { font-size: 18px; } .stat .k, .stat .d { font-size: 11.5px; }
+  .callrow { grid-template-columns: 96px minmax(0, 1fr) 36px; } .keys { display: none; } .callrow span:first-child { white-space: nowrap; }
+  .mode { font-size: 12px; padding: 2px 7px; }
+}
+@media (max-width: 959px) {
+  .board { grid-template-columns: 1fr; }
+  .mapwrap { height: 340px; }
+  .chartbox { height: 220px; }
+  .transport { grid-template-columns: auto auto 1fr; }
+  .transport .keys, .transport select { display: none; }
+  .tour { bottom: 16px; }
+}
+@media (max-width: 520px) {
+  .lane { grid-template-columns: 96px 1fr 56px; } .lane .rel { display: none; }
+  .stat .v { font-size: 20px; }
+  .title h1 { font-size: 22px; }
+}
+</style>
+
+<div class="app" id="app">
+  <header class="top">
+    <div class="title">
+      <h1>When demand shifts, who loses riders?</h1>
+      <p id="shiftdesc">Loading recorded episodes…</p>
+    </div>
+    <div class="seg" role="group" aria-label="City">
+      <button id="c-brooklyn" aria-pressed="true">Brooklyn</button>
+      <button id="c-shenzhen" aria-pressed="false">Shenzhen</button>
+    </div>
+    <span class="livepill" id="livepill">Live run</span>
+    <button class="btn" id="livebtn" hidden>Run live</button>
+    <button class="btn" id="resultsbtn" title="R">Results</button>
+    <button class="btn primary" id="tourbtn" title="T">Start tour</button>
+    <button class="btn" id="themebtn" title="Light or dark (D)" aria-label="Switch light or dark"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-3px"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+  </header>
+
+  <section class="shifts" aria-label="Demand shift">
+    <div class="chips" id="chips" role="group" aria-label="Choose a demand shift"></div>
+    <div class="shiftdesc" id="citymeta"></div>
+  </section>
+
+  <div class="tour" id="tour" hidden role="region" aria-live="polite" aria-label="Guided tour"></div>
+
+  <main class="board" id="board">
+    <div class="moment" id="moment" hidden role="status"></div>
+    <section class="side" id="sideA" aria-label="Controller A"></section>
+    <section class="side" id="sideB" aria-label="Controller B"></section>
+    <aside class="rail" aria-label="All five controllers">
+      <div class="railhead"><h2 id="racetitle">Riders lost so far</h2><span class="keys num" id="raceclock"></span></div>
+      <div class="race" id="race"></div>
+      <div class="railhead"><h3 class="charth" id="charttitle">Riders lost over time</h3>
+        <div class="seg" role="group" aria-label="Chart metric">
+          <button data-m="lost" aria-pressed="true">Lost</button><button data-m="profit" aria-pressed="false">Profit</button><button data-m="waiting" aria-pressed="false">Waiting</button>
+        </div></div>
+      <div class="chartbox" id="chartbox">
+        <svg id="chart" role="img" aria-label="Chart over time for all five controllers"></svg>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+      <div class="calls">
+        <h3>When zones called the coordinator</h3>
+        <div id="callrows"></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <div class="transport">
+      <button class="play" id="play" aria-label="Play"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path id="playicon" d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg></button>
+      <div class="clock num" id="clock">0 <small>min</small></div>
+      <div class="scrub" id="scrubbox">
+        <input type="range" id="scrub" min="0" max="48" value="0" aria-label="Time in the episode">
+      </div>
+      <select id="speed" aria-label="Playback speed"><option value="900">Slow</option><option value="450" selected>Normal</option><option value="180">Fast</option></select>
+      <span class="keys">Space play · ← → step · 1–8 shift · T tour</span>
+    </div>
+  </footer>
+</div>
+
+
+<dialog id="results">
+  <h2 id="restitle">End of episode</h2>
+  <p id="ressub"></p>
+  <div class="tablewrap"><table class="res" id="restable"></table></div>
+  <div class="dlgfoot"><span>One recorded episode per shift, frozen experiment settings. Our reported results are averages over 20–50 fresh, preregistered seeds; one episode can differ. Decision time depends on the computer that ran it.</span>
+    <button class="btn" id="resclose" autofocus>Close</button></div>
+</dialog>
+
+<dialog id="livedlg">
+  <h2>Run a brand-new episode</h2>
+  <p>All five controllers run in parallel on the real simulator, on a seed nobody has seen. Brooklyn takes about 30–60 s, Shenzhen several minutes.</p>
+  <div class="liveform">
+    <label>Seed <input type="number" id="liveseed" value="4242" min="0"></label>
+    <span id="livewhat" class="livestatus"></span>
+    <button class="btn primary" id="liverun">Run now</button>
+    <button class="btn" id="liveclose">Close</button>
+  </div>
+  <p class="livestatus" id="livestatus" style="margin-top:10px"></p>
+</dialog>
+
+<script>
+/* ===================== constants ===================== */
+const ORDER = ["reactive", "q_cusum_smpc", "final_qA", "pso", "ma_event"];
+const NAME = { reactive: "Reactive rule", q_cusum_smpc: "Strong baseline", final_qA: "Ours, central", pso: "Price-guided", ma_event: "Event-triggered" };
+const LONG = { reactive: "Reactive rule", q_cusum_smpc: "Strong baseline", final_qA: "Ours: central planner",
+  pso: "Ours: price-guided agents", ma_event: "Ours: event-triggered agents" };
+const HOW = { reactive: "Sends cars toward the last 9 minutes of demand. No planner.",
+  q_cusum_smpc: "Our detector and look-ahead LP, without the waiting-rider model.",
+  final_qA: "Plans every step, modelling the riders who wait and give up.",
+  pso: "Plans every 3rd step; zones serve by the LP's prices in between.",
+  ma_event: "Zones act alone; call the planner on an alarm or every 5th step." };
+const VAR = { reactive: "--reactive", q_cusum_smpc: "--strong", final_qA: "--ours", pso: "--pso", ma_event: "--event" };
+const DASH = { reactive: "6 4", q_cusum_smpc: "", final_qA: "", pso: "", ma_event: "" };
+const REG = { stationary: "No shift", surge: "Sudden surge", collapse: "Demand collapse", drift: "Slow drift", shock_drift: "Shock + drift",
+  false_spike: "False spike", wrong_forecast: "Wrong forecast", correlated: "Citywide rise" };
+const SHIFT_MIN = 45;
+
+/* ===================== state ===================== */
+const S = { city: "brooklyn", data: {}, reg: "surge", t: 0, playing: false, timer: null, A: "reactive", B: "final_qA",
+  metric: "lost", live: null, tour: -1, stopAt: null, hover: null, prevAlarm: { A: "", B: "" } };
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const fmt = (x, d = 0) => Number(x).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
+const money = x => (x < 0 ? "−$" : "$") + fmt(Math.abs(x));
+const kmoney = x => (x < 0 ? "−$" : "$") + fmt(Math.abs(x) / 1000, 0) + "k";
+const pct = (x, d = 1) => (x > 0 ? "+" : x < 0 ? "−" : "") + fmt(Math.abs(x) * 100, d) + "%";
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const color = p => `var(${VAR[p]})`;
+
+/* ===================== data access ===================== */
+async function loadCity(city) {
+  if (!S.data[city]) {
+    const r = await fetch(`data/${city}.json`);
+    if (!r.ok) throw new Error(`data/${city}.json is missing: run demo/precompute.py --city ${city}`);
+    S.data[city] = await r.json();
+  }
+  return S.data[city];
+}
+const D = () => S.data[S.city];
+const isLive = () => S.reg === "__live" && S.live && S.live.city === S.city;
+const R = () => isLive() ? S.live.regime : D().regimes[S.reg];
+const pols = () => ORDER.filter(p => R().policies[p] && R().policies[p].steps.length);
+const N = () => Math.max(1, ...pols().map(p => R().policies[p].steps.length));
+const fr = (p, t) => { const st = R().policies[p]?.steps; return st && st.length ? st[Math.min(t, st.length - 1)] : null; };
+const waitingNow = f => f.waiting_z.reduce((a, b) => a + b, 0);
+const callsShare = (p, t) => { const st = R().policies[p].steps.slice(0, t + 1); const c = st.filter(s => s.called === 1).length; return st.length ? c / st.length : 0; };
+function endOf(p) {  // end-of-episode numbers, from the stored summary or the last frame (live runs)
+  const pol = R().policies[p]; const st = pol.steps; const last = st[st.length - 1];
+  const done = pol.done || {}; const dms = st.map(s => s.decision_ms || 0);
+  return { profit: done.profit ?? last.cum_profit, lost: done.abandoned ?? last.cum_abandoned,
+    calls: st.some(s => s.called === 0 || s.called === 1) ? st.filter(s => s.called === 1).length / st.length : null,
+    ms: dms.reduce((a, b) => a + b, 0) / Math.max(1, dms.length) };
+}
+
+/* ===================== header, shifts ===================== */
+function buildChips() {
+  const box = $("chips"); box.innerHTML = "";
+  Object.keys(D().regimes).forEach((k, i) => {
+    const b = document.createElement("button"); b.className = "chip"; b.innerHTML = `<kbd>${i + 1}</kbd>${REG[k] || k}`;
+    b.setAttribute("aria-pressed", S.reg === k); b.onclick = () => { endTour(); setRegime(k); }; box.appendChild(b);
+  });
+  if (S.live && S.live.city === S.city) {
+    const b = document.createElement("button"); b.className = "chip"; b.textContent = `Live: seed ${S.live.seed}`;
+    b.setAttribute("aria-pressed", isLive()); b.onclick = () => { endTour(); S.reg = "__live"; S.t = 0; stop(); buildChips(); renderAll(); }; box.appendChild(b);
+  }
+}
+function setRegime(k) { S.reg = k; S.t = 0; stop(); $("moment").hidden = true; buildChips(); renderAll(); }
+function renderShiftDesc() {
+  const name = isLive() ? `Live, seed ${S.live.seed}: ${REG[S.live.base]}` : REG[S.reg];
+  $("shiftdesc").innerHTML = `<b>${name}.</b> ${R().text || ""}`; $("shiftdesc").title = $("shiftdesc").textContent;
+  const c = S.city === "brooklyn" ? "Brooklyn" : "Shenzhen";
+  $("citymeta").textContent = `${c}: ${D().zones} zones, ${fmt(D().fleet)} cars, real trip data, RL4AMOD simulator. ` +
+    (isLive() ? "Brand-new episode, simulated live." : `Recorded episode, seed ${D().seed}.`);
+}
+
+/* ===================== maps ===================== */
+function geom(side) {  // fit the travel-time layout to the map box, keeping the layout's proportions
+  const box = $(side === "A" ? "sideA" : "sideB").querySelector(".mapwrap");
+  const leg = box.querySelector(".maplegend"); const lh = leg ? leg.offsetHeight + 6 : 22;
+  const W = Math.max(300, box.clientWidth), H = Math.max(200, box.clientHeight - lh), pad = 40;
+  const L = D().layout; const s = Math.min(W - 2 * pad, H - 2 * pad);
+  const ox = (W - s) / 2, oy = (H - s) / 2;
+  const key = `${S.city}|${W}|${H}|${lh}`;
+  if (!GEOMC[key]) GEOMC[key] = spread(L.xy.map(([x, y]) => [ox + x * s, oy + y * s]), 40, W, H, pad / 2);
+  return { W, H: H + lh, xy: GEOMC[key], edges: L.edges };
+}
+const GEOMC = {};
+function spread(xy, minD, W, H, m) {  // push apart zones that sit almost on top of each other, so every number stays readable
+  for (let it = 0; it < 120; it++) {
+    let moved = false;
+    for (let i = 0; i < xy.length; i++) for (let j = i + 1; j < xy.length; j++) {
+      let dx = xy[j][0] - xy[i][0], dy = xy[j][1] - xy[i][1], d = Math.hypot(dx, dy);
+      if (d >= minD) continue;
+      if (d < 1e-6) { dx = 1; dy = 0; d = 1; }
+      const k = (minD - d) / 2 / d; xy[i][0] -= dx * k; xy[i][1] -= dy * k; xy[j][0] += dx * k; xy[j][1] += dy * k; moved = true;
+    }
+    for (const p of xy) { p[0] = Math.min(W - m, Math.max(m, p[0])); p[1] = Math.min(H - m, Math.max(m, p[1])); }
+    if (!moved) break;
+  }
+  return xy;
+}
+const QMAXC = {};
+function qmax() {  // one disc scale per city, so sizes compare across shifts and controllers
+  if (QMAXC[S.city] && !isLive()) return QMAXC[S.city];
+  let m = 1; const regs = Object.values(D().regimes).concat(isLive() ? [S.live.regime] : []);
+  for (const r of regs) for (const p in r.policies) for (const f of r.policies[p].steps) for (const q of f.waiting_z) m = Math.max(m, q);
+  return (QMAXC[S.city] = m);
+}
+function buildSide(side) {
+  const box = $(side === "A" ? "sideA" : "sideB"); const p = S[side];
+  box.innerHTML = `
+    <div class="sidehead"><span class="tag" aria-hidden="true">${side}</span><span class="swatch" style="background:${color(p)}"></span>
+      <select aria-label="Controller on side ${side}">${ORDER.map(q => `<option value="${q}" ${q === p ? "selected" : ""}>${LONG[q]}</option>`).join("")}</select>
+      <span class="mode" data-role="mode"></span>
+      <div class="sidesub" data-role="how">${HOW[p]}</div></div>
+    <div class="mapwrap"><svg data-role="map" role="img" aria-label="Map of zones for ${LONG[p]}"></svg>${side === "A" ? '<div class="legend maplegend" id="maplegend"></div>' : '<div class="legend maplegend" style="justify-content:flex-end">Zones placed by travel time; the city files have no map coordinates</div>'}</div>
+    <div class="stats">
+      <div class="stat"><div class="k">Profit so far</div><div class="v num" data-role="profit"></div><div class="d num" data-role="dprofit"></div></div>
+      <div class="stat"><div class="k">Riders lost so far</div><div class="v num" data-role="lost"></div><div class="d num" data-role="dlost"></div></div>
+      <div class="stat"><div class="k">Waiting now</div><div class="v num" data-role="wait"></div><div class="d num" data-role="served"></div></div>
+    </div>`;
+  box.querySelector("select").onchange = e => { endTour(); S[side] = e.target.value; buildSide(side); renderAll(); };
+  drawMapBase(side);
+}
+function q(side, role) { return $(side === "A" ? "sideA" : "sideB").querySelector(`[data-role="${role}"]`); }
+function drawMapBase(side) {
+  const svg = q(side, "map"); const G = geom(side); svg.innerHTML = ""; svg.setAttribute("viewBox", `0 0 ${G.W} ${G.H}`);
+  const defs = el("defs", {}, svg);
+  const mk = el("marker", { id: `arr${side}`, viewBox: "0 0 10 10", refX: 8, refY: 5, markerWidth: 4, markerHeight: 4, orient: "auto-start-reverse" }, defs);
+  el("path", { d: "M0 0L10 5L0 10z", fill: color(S[side]) }, mk);
+  el("g", { "data-role": "edges" }, svg); el("g", { "data-role": "qs" }, svg); el("g", { "data-role": "flows" }, svg); el("g", { "data-role": "zones" }, svg);
+}
+function drawMapFrame(side) {
+  const svg = q(side, "map"); const G = geom(side); const p = S[side]; const f = fr(p, S.t); if (!f) return;
+  const qs = svg.querySelector('[data-role="qs"]'), fl = svg.querySelector('[data-role="flows"]'), zs = svg.querySelector('[data-role="zones"]');
+  qs.innerHTML = ""; fl.innerHTML = ""; zs.innerHTML = "";
+  svg.setAttribute("viewBox", `0 0 ${G.W} ${G.H}`);
+  const ge = svg.querySelector('[data-role="edges"]'); ge.innerHTML = "";
+  for (const [i, j] of G.edges) el("line", { class: "edge", x1: G.xy[i][0], y1: G.xy[i][1], x2: G.xy[j][0], y2: G.xy[j][1] }, ge);
+  const QM = qmax(), RMAX = 40, r0 = 13;
+  f.waiting_z.forEach((w, i) => { if (w > 0.5) el("circle", { class: "q", cx: G.xy[i][0], cy: G.xy[i][1], r: r0 + RMAX * Math.sqrt(w / QM) }, qs); });
+  const maxF = Math.max(8, ...f.reb_flows.map(x => x[2]));
+  for (const [i, j, v] of f.reb_flows.slice(0, 14)) {
+    const [x1, y1] = G.xy[i], [x2, y2] = G.xy[j]; const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
+    const sx = x1 + dx / L * (r0 + 2), sy = y1 + dy / L * (r0 + 2), ex = x2 - dx / L * (r0 + 6), ey = y2 - dy / L * (r0 + 6);
+    const mx = (sx + ex) / 2 - dy / L * L * .16, my = (sy + ey) / 2 + dx / L * L * .16;
+    const pth = el("path", { class: "flow", d: `M${sx},${sy} Q${mx},${my} ${ex},${ey}`, stroke: color(p), "stroke-width": 1.4 + 7 * v / maxF, "marker-end": `url(#arr${side})` }, fl);
+    el("title", {}, pth).textContent = `${fmt(v)} empty cars, zone ${i} → zone ${j}`;
+  }
+  const aff = new Set(R().affected || []), al = new Set(f.alarms || []);
+  const alarmKey = [...al].sort().join(","); const fresh = alarmKey !== S.prevAlarm[side] && al.size > 0; S.prevAlarm[side] = alarmKey;
+  G.xy.forEach(([x, y], i) => {
+    const g = el("g", { class: "zone" }, zs);
+    if (aff.has(i) && f.minute >= (S.reg === "drift" ? 0 : SHIFT_MIN - 3)) el("circle", { class: "shift", cx: x, cy: y, r: r0 + 6 }, g);
+    if (al.has(i)) el("circle", { class: "alarm" + (fresh ? " fresh" : ""), cx: x, cy: y, r: r0 + 3 }, g);
+    el("circle", { class: "n", cx: x, cy: y, r: r0 }, g);
+    el("text", { class: "idle", x, y }, g).textContent = fmt(f.idle_z[i]);
+    el("title", {}, g).textContent = `Zone ${i}: ${fmt(f.idle_z[i])} idle cars, ${fmt(f.waiting_z[i])} riders waiting, ${fmt(f.served_z[i])} served this step`;
+  });
+}
+function renderSide(side) {
+  const p = S[side], o = S[side === "A" ? "B" : "A"]; const f = fr(p, S.t), g = fr(o, S.t); if (!f) return;
+  const m = q(side, "mode");
+  if (f.called === 1 && p !== "q_cusum_smpc" && p !== "final_qA") { m.textContent = "Planner called"; m.className = "mode plan"; }
+  else if (f.called === 0) { m.textContent = "Zones on their own"; m.className = "mode alone"; }
+  else if (f.called === 1) { m.textContent = "Planner every step"; m.className = "mode plan"; }
+  else { m.textContent = "Rule, no planner"; m.className = "mode"; }
+  q(side, "profit").textContent = money(f.cum_profit);
+  q(side, "lost").textContent = fmt(f.cum_abandoned);
+  q(side, "wait").textContent = fmt(waitingNow(f));
+  q(side, "served").textContent = `${fmt(f.served_t)} served this step`;
+  const rel = (a, b) => b ? (a - b) / Math.abs(b) : 0;
+  const dp = rel(f.cum_profit, g.cum_profit), dl = rel(f.cum_abandoned, g.cum_abandoned);
+  const dpe = q(side, "dprofit"), dle = q(side, "dlost");
+  const pOk = Math.max(Math.abs(f.cum_profit), Math.abs(g.cum_profit)) >= MIN_PROFIT, lOk = Math.max(f.cum_abandoned, g.cum_abandoned) >= MIN_LOST;
+  dpe.textContent = pOk ? `${pct(dp)} vs other side` : ""; dpe.className = "d num " + (pOk ? (dp > 0.0005 ? "good" : dp < -0.0005 ? "bad" : "") : "");
+  dle.textContent = lOk ? `${pct(dl)} vs other side` : ""; dle.className = "d num " + (lOk ? (dl < -0.0005 ? "good" : dl > 0.0005 ? "bad" : "") : "");
+  drawMapFrame(side);
+}
+
+const MIN_LOST = 50, MIN_PROFIT = 20000;  // below these, a percentage of a tiny number says nothing
+/* ===================== race ===================== */
+function renderRace() {
+  const box = $("race"); const P = pols(); const ends = P.map(p => endOf(p).lost); const mx = Math.max(1, ...ends) * 1.02;
+  const ref = fr("reactive", S.t);
+  box.innerHTML = P.map(p => {
+    const f = fr(p, S.t); const v = f.cum_abandoned; const r = ref && ref.cum_abandoned >= MIN_LOST && p !== "reactive" ? (v - ref.cum_abandoned) / ref.cum_abandoned : null;
+    return `<div class="lane ${p === "final_qA" ? "ours" : ""}"><span class="name" title="${LONG[p]}">${NAME[p]}</span>
+      <span class="track"><span class="bar" style="width:${100 * v / mx}%;background:${color(p)}"></span></span>
+      <span class="val num">${fmt(v)}</span><span class="rel num ${r == null ? "" : r < 0 ? "down" : "up"}">${r == null ? (p === "reactive" ? "reference" : "") : pct(r) + ""}</span></div>`;
+  }).join("");
+  $("raceclock").textContent = `minute ${fr(P[0], S.t).minute} · vs reactive`;
+}
+
+/* ===================== chart ===================== */
+const METRIC = { lost: { title: "Riders lost over time", get: f => f.cum_abandoned, fmt: v => fmt(v) },
+  profit: { title: "Profit over time", get: f => f.cum_profit, fmt: v => kmoney(v) },
+  waiting: { title: "Riders waiting over time", get: f => waitingNow(f), fmt: v => fmt(v) } };
+function ticks(lo, hi, n = 4) { const span = hi - lo || 1, step0 = span / n, mag = 10 ** Math.floor(Math.log10(step0));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => span / s <= n) || mag * 10; const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(v); return out; }
+function renderChart() {
+  const svg = $("chart"), box = $("chartbox"); const W = Math.max(280, box.clientWidth), H = Math.max(140, box.clientHeight);
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = "";
+  const M = METRIC[S.metric]; const P = pols(); const n = N(); const stepMin = D().step_min; $("charttitle").textContent = M.title;
+  let y0 = Infinity, y1 = -Infinity;
+  for (const p of P) for (const f of R().policies[p].steps) { const v = M.get(f); y0 = Math.min(y0, v); y1 = Math.max(y1, v); }
+  y0 = Math.min(0, y0); y1 = y1 * 1.05 || 1;
+  const narrow = W < 430; const l = narrow ? 40 : 50, r = narrow ? 96 : 150, t = 10, b = 22; const X = k => l + (W - l - r) * k / Math.max(1, n - 1), Y = v => t + (H - t - b) * (1 - (v - y0) / (y1 - y0));
+  const g = el("g", {}, svg);
+  for (const v of ticks(y0, y1)) { el("line", { x1: l, x2: W - r, y1: Y(v), y2: Y(v), stroke: css("--rule"), "stroke-width": 1 }, g);
+    el("text", { x: l - 8, y: Y(v), "text-anchor": "end", "dominant-baseline": "central", "font-size": 11.5, fill: css("--muted") }, g).textContent = M.fmt(v); }
+  const every = (W - l - r) / ((n - 1) * stepMin) * 30 < 46 ? 60 : 30;
+  for (let m = 0; m <= (n - 1) * stepMin; m += every) el("text", { x: X(m / stepMin), y: H - 6, "text-anchor": "middle", "font-size": 11.5, fill: css("--muted") }, g).textContent = `${m} min`;
+  if (!isLive() || S.live.base !== "stationary") { const kx = X(SHIFT_MIN / stepMin);
+    el("line", { x1: kx, x2: kx, y1: t, y2: H - b, stroke: css("--shift"), "stroke-dasharray": "3 3", "stroke-width": 1.2 }, g);
+    el("text", { x: kx + 4, y: t + 9, "font-size": 11.5, fill: css("--shift"), "font-weight": 700 }, g).textContent = "shift"; }
+  const heads = [];
+  const order = [...P].sort((a, b) => (a === "final_qA") - (b === "final_qA"));  // ours drawn last, on top
+  for (const p of order) {
+    const st = R().policies[p].steps; const upto = Math.min(S.t, st.length - 1);
+    const d = st.slice(0, upto + 1).map((f, k) => `${k ? "L" : "M"}${X(k).toFixed(1)},${Y(M.get(f)).toFixed(1)}`).join("");
+    el("path", { d, fill: "none", stroke: color(p), "stroke-width": p === "final_qA" ? 3 : 2, "stroke-dasharray": DASH[p], "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    heads.push({ p, x: X(upto), y: Y(M.get(st[upto])), v: M.get(st[upto]) });
+    el("circle", { cx: X(upto), cy: Y(M.get(st[upto])), r: p === "final_qA" ? 4 : 3, fill: color(p) }, svg);
+  }
+  heads.sort((a, b) => a.y - b.y); const gap = 13;
+  for (let i = 1; i < heads.length; i++) if (heads[i].y - heads[i - 1].y < gap) heads[i].y = heads[i - 1].y + gap;
+  const over = heads.length ? heads[heads.length - 1].y - (H - b - 9) : 0; if (over > 0) heads.forEach(h => h.y -= over);
+  for (const h of heads) el("text", { x: h.x + 7, y: h.y, "dominant-baseline": "central", "font-size": 12, "font-weight": h.p === "final_qA" ? 700 : 500,
+    fill: h.p === "final_qA" ? css("--ours-ink") : css("--ink") }, svg).textContent =
+      `${M.fmt(h.v)} ${h.p === "final_qA" ? "Ours" : narrow ? ({ reactive: "Reactive", q_cusum_smpc: "Strong", pso: "Price-g.", ma_event: "Event-t." })[h.p] : NAME[h.p]}`;
+  // hover layer
+  const hit = el("rect", { x: l, y: t, width: W - l - r, height: H - t - b, fill: "transparent", style: "cursor:crosshair" }, svg);
+  const cross = el("line", { y1: t, y2: H - b, stroke: css("--faint"), "stroke-width": 1, visibility: "hidden" }, svg);
+  const tip = $("tip");
+  const kAt = ev => { const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
+    return Math.max(0, Math.min(n - 1, Math.round((loc.x - l) / (W - l - r) * (n - 1)))); };
+  hit.onmousemove = ev => { const k = kAt(ev); cross.setAttribute("x1", X(k)); cross.setAttribute("x2", X(k)); cross.setAttribute("visibility", "visible");
+    tip.hidden = false; tip.innerHTML = `<div><b>minute ${k * stepMin}</b><span></span></div>` + P.map(p => { const f = fr(p, k);
+      return `<div><span style="color:${color(p)}" aria-hidden="true">●</span><span style="margin-right:auto;padding-left:6px">${NAME[p]}</span><b class="num">${M.fmt(M.get(f))}</b></div>`; }).join("");
+    const bx = box.getBoundingClientRect(); const z = bx.width / box.offsetWidth || 1; let x = (ev.clientX - bx.left) / z + 14;
+    if (x + 210 > box.offsetWidth) x = (ev.clientX - bx.left) / z - 224; tip.style.left = x + "px"; tip.style.top = "6px"; };
+  hit.onmouseleave = () => { cross.setAttribute("visibility", "hidden"); tip.hidden = true; };
+  hit.onclick = ev => { stop(); S.t = kAt(ev); renderAll(); };
+}
+
+/* ===================== coordinator calls ===================== */
+function renderCalls() {
+  const n = N(); const box = $("callrows");
+  box.innerHTML = ["final_qA", "pso", "ma_event"].filter(p => R().policies[p]).map(p => {
+    const st = R().policies[p].steps;
+    const cells = st.map((f, k) => `<span class="cell ${f.called === 1 ? "on" : ""} ${k > S.t ? "future" : ""} ${(f.alarms || []).length ? "al" : ""}" title="minute ${f.minute}: ${f.called === 1 ? "coordinator called" : "zones alone"}${(f.alarms || []).length ? ", alarm in zone " + f.alarms.join(", ") : ""}"></span>`).join("");
+    return `<div class="callrow"><span style="color:var(${({ final_qA: "--ours-ink", pso: "--pso-ink", ma_event: "--event-ink" })[p]});font-weight:700">${({ final_qA: "Central", pso: "Price-guided", ma_event: "Event-triggered" })[p]}</span>
+      <span class="cells" style="grid-template-columns:repeat(${n},1fr);color:${color(p)}">${cells}</span>
+      <span class="pct num">${fmt(100 * callsShare(p, S.t))}%</span></div>`;
+  }).join("") + `<div class="legend" style="margin-top:4px"><span>One cell per 3-minute step; filled = coordinator planned it</span><span><svg width="14" height="6"><rect width="14" height="2" y="2" fill="${css("--alarm")}"/></svg>detector alarm</span></div>`;
+}
+
+/* ===================== transport ===================== */
+function buildScrub() {
+  const n = N(); const sc = $("scrub"); sc.max = n - 1; const box = $("scrubbox");
+  box.querySelectorAll(".mark,.tick").forEach(x => x.remove());
+  const showShift = isLive() ? S.live.base !== "stationary" : S.reg !== "stationary";
+  if (showShift) { const x = 100 * (SHIFT_MIN / D().step_min) / (n - 1);
+    const mk = document.createElement("span"); mk.className = "mark"; mk.style.left = `calc(${x}% )`; mk.textContent = S.reg === "drift" ? "drift" : "shift";
+    const tk = document.createElement("span"); tk.className = "tick"; tk.style.left = `${x}%`; box.append(mk, tk); }
+}
+function renderTransport() {
+  const f = fr(pols()[0], S.t); $("clock").innerHTML = `${f.minute} <small>min</small>`; $("scrub").value = S.t;
+  $("playicon").setAttribute("d", S.playing ? "M4 2.5h3v11H4zM9 2.5h3v11H9z" : "M4 2.5v11l9-5.5z");
+  $("play").setAttribute("aria-label", S.playing ? "Pause" : "Play");
+}
+function renderLegend() {
+  $("maplegend").innerHTML = `<span><svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="${css("--wait-fill")}" stroke="${css("--wait")}"/></svg>Riders waiting</span>
+    <span><svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="none" stroke="${css("--alarm")}" stroke-width="3"/></svg>Alarm</span>
+    <span><svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="none" stroke="${css("--shift")}" stroke-width="2" stroke-dasharray="3 2"/></svg>Shifted zone</span>
+    <span><svg width="22" height="10"><path d="M1 5H17" stroke="${css("--faint")}" stroke-width="3"/><path d="M15 1L21 5L15 9z" fill="${css("--faint")}"/></svg>Empty cars sent</span>
+    <span><b class="num">12</b>&nbsp;= idle cars</span>`;
+}
+function renderAll() {
+  S.t = Math.min(S.t, N() - 1);
+  renderShiftDesc(); buildScrub(); renderTransport(); renderSide("A"); renderSide("B"); renderRace(); renderChart(); renderCalls(); renderLegend();
+  if (S.tour >= 0) renderTour();
+}
+function stop() { S.playing = false; clearTimeout(S.timer); if (D()) renderTransport(); }
+const SHIFT_NOTE = { surge: "two busy zones jump to 3× demand", collapse: "the busiest zone drops to a quarter",
+  shock_drift: "one zone jumps to 3×, another starts climbing", false_spike: "two zones spike to 4×, for 6 minutes only",
+  wrong_forecast: "the forecast says 3× surge; it never comes", correlated: "the four busiest zones rise together to 1.8×" };
+let momentTimer;
+function showMoment() {
+  const base = isLive() ? S.live.base : S.reg; const note = SHIFT_NOTE[base]; if (!note) return;
+  const m = $("moment"); const a = (R().affected || []).map(String);
+  const zones = a.length ? (a.length === 1 ? "zone " : "zones ") + (a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0]) : "";
+  m.innerHTML = `Minute ${SHIFT_MIN}: ${note}<small>${zones}</small>`; m.hidden = false;
+  // centre it over the A|B maps, just below the taller of the two side headers
+  const bd = $("board").getBoundingClientRect(), z = bd.width / $("board").offsetWidth || 1;
+  const ra = $("sideA").getBoundingClientRect(), rb = $("sideB").getBoundingClientRect();
+  const mapTop = Math.max(...[$("sideA"), $("sideB")].map(x => x.querySelector(".mapwrap").getBoundingClientRect().top));
+  m.style.left = ((ra.left + rb.right) / 2 - bd.left) / z + "px"; m.style.top = (mapTop - bd.top) / z + 6 + "px";
+  clearTimeout(momentTimer); momentTimer = setTimeout(() => { m.hidden = true; }, 3200);
+}
+function tick() {
+  const end = S.stopAt != null ? Math.min(S.stopAt, N() - 1) : N() - 1;
+  if (S.t >= end) { stop(); S.stopAt = null; if (S.tour >= 0) renderTour(); return; }
+  S.t++; renderAll();
+  const f = fr(pols()[0], S.t); if (f && f.minute === SHIFT_MIN) showMoment();
+  S.timer = setTimeout(tick, +$("speed").value);
+}
+function play() { if (S.playing) return; if (S.t >= N() - 1) S.t = 0; S.playing = true; renderTransport(); S.timer = setTimeout(tick, 120); }
+function togglePlay() { S.playing ? stop() : play(); }
+
+/* ===================== results ===================== */
+function openResults() {
+  const P = pols(); const E = Object.fromEntries(P.map(p => [p, endOf(p)]));
+  $("restitle").textContent = `End of episode: ${isLive() ? "live run, seed " + S.live.seed : REG[S.reg]}`;
+  $("ressub").textContent = `${S.city === "brooklyn" ? "Brooklyn" : "Shenzhen"}, ${fmt((N() - 1) * D().step_min)} minutes, ${fmt(D().fleet)} cars, ${D().zones} zones.`;
+  const c = E.final_qA, r = E.reactive;
+  $("restable").innerHTML = `<tr><th>Controller</th><th>Profit</th><th>% of central profit</th><th>Riders lost</th><th>Lost vs reactive</th><th>Coordinator calls</th><th>Mean decision time</th></tr>` +
+    P.map(p => { const e = E[p]; return `<tr class="${p === "final_qA" ? "ours" : ""}"><td><span class="swatch" style="display:inline-block;margin-right:8px;vertical-align:middle;background:${color(p)}"></span>${LONG[p]}</td>
+      <td class="num">${money(e.profit)}</td><td class="num">${c ? fmt(100 * e.profit / c.profit, 1) + "%" : ""}</td><td class="num">${fmt(e.lost)}</td>
+      <td class="num ${p === "reactive" ? "" : e.lost < r.lost ? "down" : "up"}">${p === "reactive" ? "reference" : pct((e.lost - r.lost) / r.lost)}</td>
+      <td class="num">${e.calls == null ? (p === "q_cusum_smpc" ? "every step" : "none") : fmt(100 * e.calls) + "%"}</td><td class="num">${fmt(e.ms)} ms</td></tr>`; }).join("");
+  $("results").showModal();
+}
+
+/* ===================== guided tour ===================== */
+const TOUR = [
+  { city: "brooklyn", reg: "surge", A: "reactive", B: "final_qA", stop: "end",
+    h: "A sudden surge in Brooklyn",
+    p: () => "At minute 45, demand in two busy zones jumps to 3×. Watch the red alarm rings, the red waiting-rider discs, and where each side sends its empty cars.",
+    res: () => { const r = endOf("reactive"), o = endOf("final_qA");
+      return `Riders lost: reactive rule ${fmt(r.lost)}, ours ${fmt(o.lost)} (${pct((o.lost - r.lost) / r.lost)}). Profit ${kmoney(r.profit)} vs ${kmoney(o.profit)}.`; } },
+  { city: "brooklyn", reg: "surge", A: "q_cusum_smpc", B: "final_qA", stop: "end",
+    h: "Look-ahead alone chases profit",
+    p: () => "Side A now runs the strong baseline: the same detector and look-ahead LP, but no model of the riders who wait and give up.",
+    res: () => { const s = endOf("q_cusum_smpc"), o = endOf("final_qA"), r = endOf("reactive");
+      return `It earns ${kmoney(s.profit)} (ours ${kmoney(o.profit)}) but loses ${fmt(s.lost)} riders: ${pct((s.lost - r.lost) / r.lost)} vs the reactive rule. Ours: ${fmt(o.lost)}.`; } },
+  { city: "brooklyn", reg: "surge", A: "final_qA", B: "pso", stop: "end",
+    h: "Price-guided zone agents",
+    p: () => "The coordinator now runs only every 3rd step. In between, each zone serves its own riders using the LP's prices for an idle car and a waiting rider. Watch the badge on side B.",
+    res: () => { const c = endOf("final_qA"), p = endOf("pso");
+      return `Coordinator on ${fmt(100 * p.calls)}% of steps, ${fmt(100 * p.profit / c.profit, 1)}% of central profit, riders lost ${pct((p.lost - c.lost) / c.lost)} vs central.`; } },
+  { city: "brooklyn", reg: "surge", A: "final_qA", B: "ma_event", stop: "end",
+    h: "Event-triggered zone agents",
+    p: () => "Zones act alone and call the coordinator only on a detector alarm or every 5th step. Watch the purple call strip fill in after the alarms at minute 45.",
+    res: () => { const st = R().policies.ma_event.steps; const pre = st.filter(s => s.minute < SHIFT_MIN), post = st.filter(s => s.minute >= SHIFT_MIN);
+      const sh = a => fmt(100 * a.filter(s => s.called === 1).length / a.length); const c = endOf("final_qA"), e = endOf("ma_event");
+      return `Calls on ${sh(pre)}% of steps before the shift, ${sh(post)}% after. In this one episode it reaches ${fmt(100 * e.profit / c.profit, 1)}% of central profit; over 20 fresh seeds it is 99.06%, with 2.1% more lost riders.`; } },
+  { city: "brooklyn", reg: "false_spike", A: "reactive", B: "final_qA", stop: "end",
+    h: "A false alarm",
+    p: () => "Two zones spike to 4× for six minutes, then return to normal. A good planner reacts, then lets go.",
+    res: () => { const st = R().policies.ma_event.steps; const calls = st.filter(s => s.called === 1 && s.minute >= 40 && s.minute <= 60).map(s => s.minute);
+      const r = endOf("reactive"), o = endOf("final_qA");
+      return `Event-triggered agents call at minute ${calls.join(" and ")}, then drop back to every 5th step. Riders lost: reactive ${fmt(r.lost)}, ours ${fmt(o.lost)} (${pct((o.lost - r.lost) / r.lost)}).`; } },
+  { city: "shenzhen", reg: "surge", A: "reactive", B: "final_qA", stop: "end",
+    h: "Same controllers, another city",
+    p: () => "Shenzhen Downtown West: 17 zones, 1,819 cars, the same frozen settings.",
+    res: () => { const r = endOf("reactive"), o = endOf("final_qA"), s = endOf("q_cusum_smpc");
+      return `Riders lost: reactive ${fmt(r.lost)}, strong baseline ${fmt(s.lost)}, ours ${fmt(o.lost)}. Profit ${kmoney(r.profit)}, ${kmoney(s.profit)}, ${kmoney(o.profit)}.`; } },
+  { city: "brooklyn", reg: "surge", A: "reactive", B: "final_qA", stop: 0, summary: true,
+    h: "One episode, then the evidence",
+    p: () => "Single episodes vary. Our averages over fresh, preregistered seeds, Brooklyn unless stated:",
+    rows: [["Lost riders vs strong baseline, 50 seeds", "−16.5%"], ["Profit vs strong baseline", "+0.30%"],
+      ["Shenzhen, lost riders vs strong, 20 seeds", "−8.6%"], ["Vs reactive: profit, lost riders", "+19.0%, −20.5%"],
+      ["Price-guided (34% of steps): central profit", "99.10%"], ["Event-triggered (60%): central profit", "99.06%"]],
+    res: () => "Every number is recomputable from raw_results/ in our repository." },
+];
+async function goBeat(i) {
+  S.tour = Math.max(0, Math.min(TOUR.length - 1, i)); const b = TOUR[S.tour]; stop(); TOURKEY = "";
+  if (S.city !== b.city) { try { await setCity(b.city, true); } catch (err) { endTour(); cityErr(err); return; } }
+  S.reg = b.reg; S.A = b.A; S.B = b.B; S.t = 0; renderTour(); buildChips(); buildSide("A"); buildSide("B"); renderAll();
+  $("tourbtn").textContent = "End tour";
+  if (b.stop === "end") { S.stopAt = null; play(); }
+  else { S.t = N() - 1; renderAll(); }
+}
+let TOURKEY = "";
+function renderTour() {
+  const b = TOUR[S.tour]; const box = $("tour"); box.hidden = false; $("app").classList.add("touring");
+  const done = b.summary || S.t >= N() - 1;
+  const key = S.tour + ":" + done; if (key === TOURKEY) return; TOURKEY = key;
+  const hadFocus = box.contains(document.activeElement) ? document.activeElement.id : null;
+  box.innerHTML = `<div><div class="step">Tour ${S.tour + 1} of ${TOUR.length}</div><h2>${b.h}</h2></div>
+    <div><p>${b.p()}</p>` +
+    (b.rows ? `<div class="ev">${b.rows.map(r => `<div><span>${r[0]}</span><b class="num">${r[1]}</b></div>`).join("")}</div>` : "") +
+    (done ? `<div class="result">${b.res()}</div>` : `<div class="result wait">Playing. The result appears at the end of the episode (End skips ahead).</div>`) +
+    `</div><div class="nav"><button id="tprev" ${S.tour === 0 ? "disabled" : ""}>Back</button><button id="tend">End tour</button>
+      <button class="go" id="tnext">${S.tour === TOUR.length - 1 ? "Finish" : "Next"}</button></div>`;
+  $("tprev").onclick = () => goBeat(S.tour - 1); $("tend").onclick = endTour;
+  $("tnext").onclick = () => S.tour === TOUR.length - 1 ? endTour() : goBeat(S.tour + 1);
+  if (hadFocus && $(hadFocus) && !$(hadFocus).disabled) $(hadFocus).focus();
+}
+function endTour() { if (S.tour < 0) return; S.tour = -1; TOURKEY = ""; S.stopAt = null; $("tour").hidden = true; $("app").classList.remove("touring");
+  $("tourbtn").textContent = "Start tour"; if (D()) { drawMapBase("A"); drawMapBase("B"); renderAll(); } }
+
+/* ===================== city ===================== */
+async function setCity(city, quiet) {
+  stop(); await loadCity(city); S.city = city;
+  for (const c of ["brooklyn", "shenzhen"]) $("c-" + c).setAttribute("aria-pressed", c === city);
+  if (!D().regimes[S.reg] && !isLive()) S.reg = "surge";
+  if (S.reg === "__live" && !isLive()) S.reg = "surge";
+  S.t = 0; if (!quiet) { buildChips(); buildSide("A"); buildSide("B"); renderAll(); }
+}
+
+/* ===================== live runs (only when served by demo/server.py) ===================== */
+async function initLive() {
+  try { const r = await fetch("api/ping", { cache: "no-store" }); if (!r.ok) return; const j = await r.json(); if (!j.ok) return; } catch { return; }
+  $("livebtn").hidden = false;
+  $("livebtn").onclick = () => { const base = isLive() ? S.live.base : S.reg;
+    $("livewhat").textContent = `${S.city === "brooklyn" ? "Brooklyn" : "Shenzhen"}, ${REG[base]}`; $("livedlg").showModal(); };
+  $("liveclose").onclick = () => $("livedlg").close();
+  $("liverun").onclick = () => {
+    endTour(); const seed = Math.max(0, parseInt($("liveseed").value, 10) || 4242); const base = isLive() ? S.live.base : S.reg; const city = S.city;
+    stop(); $("liverun").disabled = true; $("livepill").classList.add("on");
+    const base_r = D().regimes[base];
+    const live = { city, seed, base, regime: { text: SHIFT_NOTE[base] ? `Minute ${SHIFT_MIN}: ${SHIFT_NOTE[base]}.` : (base_r?.text || ""), affected: base_r?.affected || [], policies: {} } };
+    const es = new EventSource(`api/live?city=${city}&regime=${base}&seed=${seed}`);
+    let started = false;
+    es.addEventListener("step", ev => {
+      const m = JSON.parse(ev.data); (live.regime.policies[m.policy] ||= { steps: [] }).steps.push(m.frame);
+      if (!started && ORDER.every(p => live.regime.policies[p])) { started = true; S.live = live; S.reg = "__live"; QMAXC[city] = null; buildChips(); buildSide("A"); buildSide("B"); }
+      if (started && S.reg === "__live" && S.city === city) { S.t = Math.min(...ORDER.map(p => live.regime.policies[p].steps.length)) - 1; renderAll(); }
+      $("livestatus").textContent = `Seed ${seed}: ` + ORDER.map(p => `${NAME[p]} ${live.regime.policies[p]?.steps.length || 0}/49`).join(", ");
+    });
+    es.addEventListener("done", () => { es.close(); $("liverun").disabled = false; $("livepill").classList.remove("on"); QMAXC[city] = null;
+      $("livestatus").textContent = started ? `Finished seed ${seed}. Press play to replay it, or open Results.`
+        : "The simulator returned no steps. In the terminal, stop the server, run `source env.sh`, start demo/server.py again, then retry."; });
+    es.onerror = () => { if (es.readyState === EventSource.CLOSED && $("liverun").disabled === false) return; es.close(); $("liverun").disabled = false; $("livepill").classList.remove("on");
+      $("livestatus").textContent = "The live run stopped. Check that demo/server.py is still running in the terminal, then run again."; };
+  };
+}
+
+/* ===================== wiring ===================== */
+$("play").onclick = () => { S.stopAt = null; togglePlay(); };
+$("scrub").oninput = e => { stop(); S.t = +e.target.value; renderAll(); };
+const cityErr = err => { $("shiftdesc").textContent = String(err.message || err); };
+$("c-brooklyn").onclick = () => { endTour(); setCity("brooklyn").catch(cityErr); };
+$("c-shenzhen").onclick = () => { endTour(); setCity("shenzhen").catch(cityErr); };
+document.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { S.metric = b.dataset.m;
+  document.querySelectorAll("[data-m]").forEach(x => x.setAttribute("aria-pressed", x === b)); renderChart(); });
+$("tourbtn").onclick = () => S.tour >= 0 ? endTour() : goBeat(0);
+$("resultsbtn").onclick = openResults; $("resclose").onclick = () => $("results").close();
+function toggleTheme() { const r = document.documentElement; const dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  r.dataset.theme = dark ? "light" : "dark"; try { localStorage.setItem("p7theme2", r.dataset.theme); } catch {} renderAll(); }
+$("themebtn").onclick = toggleTheme;
+try { const th = localStorage.getItem("p7theme2"); if (th) document.documentElement.dataset.theme = th; } catch {}
+document.addEventListener("keydown", e => {
+  if (["SELECT", "INPUT", "TEXTAREA"].includes(e.target.tagName) || document.querySelector("dialog[open]")) return;
+  if ((e.code === "Space" || e.key === "Enter") && e.target.tagName === "BUTTON") return;
+  if (e.code === "Space") { e.preventDefault(); S.stopAt = null; togglePlay(); }
+  else if (e.key === "ArrowRight") { stop(); S.t = Math.min(N() - 1, S.t + 1); renderAll(); }
+  else if (e.key === "ArrowLeft") { stop(); S.t = Math.max(0, S.t - 1); renderAll(); }
+  else if (e.key === "End") { stop(); S.t = N() - 1; renderAll(); }
+  else if (e.key === "Home") { stop(); S.t = 0; renderAll(); }
+  else if (/^[1-8]$/.test(e.key)) { const k = Object.keys(D().regimes)[+e.key - 1]; if (k) { endTour(); setRegime(k); } }
+  else if (e.key === "t" || e.key === "T") { S.tour >= 0 ? endTour() : goBeat(0); }
+  else if ((e.key === "n" || e.key === "N" || e.key === "Enter") && S.tour >= 0) { S.tour === TOUR.length - 1 ? endTour() : goBeat(S.tour + 1); }
+  else if ((e.key === "p" || e.key === "P") && S.tour >= 0) goBeat(S.tour - 1);
+  else if (e.key === "Escape" && S.tour >= 0) endTour();
+  else if (e.key === "r" || e.key === "R") openResults();
+  else if (e.key === "c" || e.key === "C") { endTour(); setCity(S.city === "brooklyn" ? "shenzhen" : "brooklyn").catch(cityErr); }
+  else if (e.key === "d" || e.key === "D") toggleTheme();
+});
+// A mouse click should not leave focus on the button, so Space keeps meaning play/pause for the presenter.
+// Keyboard activation (detail 0) keeps focus, so keyboard users can carry on through the controls.
+document.addEventListener("click", e => { const b = e.target.closest("button"); if (b && e.detail > 0 && !b.closest("dialog")) b.blur(); });
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (!D()) return; drawMapBase("A"); drawMapBase("B"); renderAll(); }, 80); });
+(async () => {
+  try { await setCity("brooklyn"); }
+  catch (err) { $("shiftdesc").textContent = String(err.message || err); return; }
+  initLive();
+})();
+</script>

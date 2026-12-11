@@ -1,0 +1,1 @@
+Fresh-seed check Mon Oct 19 22:46:54 UTC 2026: no CSV in /home/claude/tourn (incl. earlier phases) contains seeds 600-659 or 700-709. Used seeds: 0-4,10-24,30-39,200-219,300-349,400-414,500-509.

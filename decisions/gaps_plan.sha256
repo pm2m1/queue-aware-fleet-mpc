@@ -1,0 +1,15 @@
+7de33c439ba58c10e7ab65f86e804de182cefef53989504ece72a7bebdefaaf2  decisions/gaps_plan.md
+a1fc80546254bf6e96f74427402ee9a57cf1a28acbebcd0077dc83113587ba21  configs/gaps_v5.json
+2900db6803f0139011828cde4b56e69ff721bd619963ebbc732ac28f67f60ed7  experiments/run_v4.py
+ed268166fc8f090e2b2e5ab86c407348117667cbda3206cbc571be69a0e00473  policies/policies_v4.py
+Wed Oct 21 19:42:37 UTC 2026
+# analysis + M1 code hashed before any gap-test result:
+fbb4a53c131f31bfc0e8352de0dd95a8fbeaaaa3a0817231426cad6f3f88164c  experiments/analyze_gaps.py
+78af74f82bdafea8ad6e89185b7e7d38f03f61029aafa0cf39a3fb5f0a9c69d6  experiments/run_v5.py
+6ead23a717e00f3b45161df92e889371953919df3342fad40e8b8d68dc39e3f2  policies/policies_v5.py
+5cf017dfe855a11c05785cd2f09dddc58199b6801fb7bb679aa5ae02fef9e7d6  experiments/train_zone_agents.py
+b5437e70351c3040a39519fdd8036fb5b2a249b0b3e976181c63cbede60251e4  configs/m1_teacher.json
+Wed Oct 21 19:46:04 UTC 2026
+6fbfa7b6dd2f0db5e50e98a41aad56e082fc21018930d34ed1a51688c977bc16  configs/m1_test.json
+50f77f08044171a0c82a3f721da8d855c96faf6e226b1e65073f5a436d38a334  raw_results/gaps/models/za_dagger1.npz
+Thu Oct 22 01:21:52 UTC 2026

@@ -7,6 +7,7 @@
 ![Solver: HiGHS](https://img.shields.io/badge/LP%20solver-HiGHS-555)
 ![Tests](https://img.shields.io/badge/tests-7%20passing-2E7D32)
 ![License: MIT](https://img.shields.io/badge/license-MIT-555)
+[![Live demo](https://img.shields.io/badge/live%20demo-open%20in%20browser-008A7F)](https://pm2m1.github.io/queue-aware-fleet-mpc/)
 ![Finalist](https://img.shields.io/badge/Optiver%20Perceptron%20Hackathon%202026-finalist-A8711F)
 
 <p align="center">
@@ -23,6 +24,8 @@ zone, and plans 60 minutes ahead across several demand scenarios. It then splits
 **zone agents that mostly decide on their own** and call a central coordinator only when it pays. Everything runs on
 the RL4AMOD simulator with real trip data from Brooklyn and Shenzhen, and every claim below comes from a pre-specified
 test on seeds that were never used during development.
+
+**Try it in your browser:** [pm2m1.github.io/queue-aware-fleet-mpc](https://pm2m1.github.io/queue-aware-fleet-mpc/), no install needed.
 
 ## Watch: the idea in 90 seconds
 
@@ -225,8 +228,11 @@ Profit dips slightly only when riders give up within about 4 minutes.
   </tr>
 </table>
 
-A single-page, offline demo that replays recorded episodes for both cities and all eight regimes, and can run a
-**brand-new episode live** on the real simulator, streaming all five controllers step by step.
+**[Open the demo in your browser](https://pm2m1.github.io/queue-aware-fleet-mpc/)**: it replays recorded simulator episodes for both cities, all eight
+demand shifts and all five controllers, with the guided tour and the results table.
+
+Run it locally to also get **Run live**: a brand-new episode on any seed, simulated now, streaming all five controllers
+step by step.
 
 ```bash
 source env.sh

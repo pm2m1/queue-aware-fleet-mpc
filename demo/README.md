@@ -6,6 +6,10 @@ no web fonts, and a standard-library Python server.
 ![Demo board](../docs/images/demo_light.png)
 
 ## Run it
+Online (replays only): https://pm2m1.github.io/queue-aware-fleet-mpc/. It is built from this folder by `demo/build_static.py` and published by
+`.github/workflows/pages.yml` on every push to `main` that changes the demo.
+
+Locally, with live runs:
 ```bash
 source env.sh
 python -W ignore demo/server.py           # then open http://localhost:8007

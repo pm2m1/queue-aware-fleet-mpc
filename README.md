@@ -231,13 +231,30 @@ Profit dips slightly only when riders give up within about 4 minutes.
 **[Open the demo in your browser](https://pm2m1.github.io/queue-aware-fleet-mpc/)**: it replays recorded simulator episodes for both cities, all eight
 demand shifts and all five controllers, with the guided tour and the results table.
 
-Run it locally to also get **Run live**: a brand-new episode on any seed, simulated now, streaming all five controllers
-step by step.
+### Run it live on your own computer
+
+The online demo replays recorded episodes. To simulate a **brand-new episode** yourself, on any seed, with all five
+controllers streaming step by step (**Run live**), run the demo locally. Works on macOS and Linux; on Windows use WSL.
+
+**1. Get the code and set it up** (once, a few minutes):
+
+```bash
+git clone https://github.com/pm2m1/queue-aware-fleet-mpc.git
+cd queue-aware-fleet-mpc
+bash setup.sh          # Python 3.11, the pinned packages and the simulator; ends with "SETUP OK"
+```
+
+**2. Start the demo:**
 
 ```bash
 source env.sh
-python -W ignore demo/server.py          # open http://localhost:8007
+python -W ignore demo/server.py
 ```
+
+**3. Open http://localhost:8007**, click **Run live**, type any seed and click **Run now**. Brooklyn takes about
+30–60 seconds, Shenzhen several minutes. Press Ctrl+C in the terminal to stop the server.
+
+Next time, only step 2 is needed, run from the `queue-aware-fleet-mpc` folder.
 
 Pick any controller on each side, scrub through the episode, press **T** for a three-minute guided tour, **R** for the
 results table, **C** to switch city and **D** for the dark theme. Details in [demo/README.md](demo/README.md).

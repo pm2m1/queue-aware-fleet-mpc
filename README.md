@@ -24,6 +24,14 @@ zone, and plans 60 minutes ahead across several demand scenarios. It then splits
 the RL4AMOD simulator with real trip data from Brooklyn and Shenzhen, and every claim below comes from a pre-specified
 test on seeds that were never used during development.
 
+## Watch: the idea in 90 seconds
+
+
+
+https://github.com/user-attachments/assets/9c7cb79e-3073-464d-abbb-5910bb9daa6a
+
+
+
 ## Highlights
 
 | Result | Riders lost | Profit | Test |
